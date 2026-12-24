@@ -3,632 +3,327 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RUONGTESTLINKVIP</title>
+    <title>Radar Rương & Túi TikTok Live</title>
+    <script src="https://tailwindcss.com"></script>
     <style>
-        :root {
-            --bg-color: #0b0e14;
-            --card-bg: #151b26;
-            --text-main: #f0f6fc;
-            --text-sub: #8b949e;
-            --accent: #f72585;
-            --accent-hover: #b5179e;
-            --neon-glow: rgba(247, 37, 133, 0.4);
-            --error: #ff4d4d;
-            --success: #4ade80;
-            --border: #30363d;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            background-image: radial-gradient(circle at 50% 0%, rgba(247, 37, 133, 0.15), transparent 70%);
-            color: var(--text-main);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 15px;
-        }
-
-        .container {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 25px;
-            width: 100%;
-            max-width: 440px;
-            box-shadow: 0 0 25px var(--neon-glow);
-            text-align: center;
-            position: relative;
-        }
-
-        .admin-shortcut {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            background: rgba(247, 37, 133, 0.1);
-            color: var(--accent);
-            border: 1px solid rgba(247, 37, 133, 0.3);
-            padding: 4px 8px;
-            border-radius: 8px;
-            font-size: 10px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(74, 222, 128, 0.1);
-            color: var(--success);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 600;
-            margin-bottom: 15px;
-            border: 1px solid rgba(74, 222, 128, 0.2);
-        }
-
-        .status-dot {
-            width: 6px;
-            height: 6px;
-            background-color: var(--success);
-            border-radius: 50%;
-            box-shadow: 0 0 8px var(--success);
-        }
-
-        .title {
-            color: var(--text-main);
-            font-size: 20px;
-            font-weight: 800;
-            letter-spacing: 1.5px;
-            margin-bottom: 20px;
-            text-shadow: 0 0 10px var(--accent);
-        }
-
-        .input-group {
-            margin-bottom: 15px;
-        }
-
-        .input-field {
-            width: 100%;
-            padding: 14px;
-            background-color: var(--bg-color);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            color: var(--text-main);
-            font-size: 14px;
-            outline: none;
-            text-align: center;
-        }
-
-        .input-field:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 10px var(--neon-glow);
-        }
-
-        .btn-submit {
-            width: 100%;
-            padding: 14px;
-            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        .message-box {
-            margin-top: 15px;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 13px;
-            display: none;
-        }
-
-        .message-box.error {
-            display: block;
-            background-color: rgba(255, 77, 77, 0.1);
-            color: var(--error);
-            border: 1px solid rgba(255, 77, 77, 0.2);
-        }
-
-        .message-box.success {
-            display: block;
-            background-color: rgba(74, 222, 128, 0.1);
-            color: var(--success);
-            border: 1px solid rgba(74, 222, 128, 0.2);
-        }
-
-        /* TRANG 2: Quét Live rương test */
-        .dashboard-section {
-            text-align: left;
-        }
-
-        .session-info {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--bg-color);
-            padding: 10px 14px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            margin-bottom: 15px;
-            font-size: 12px;
-        }
-
-        .live-room-list {
-            max-height: 280px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        .live-card {
-            background: var(--bg-color);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .live-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .room-icon {
-            background: rgba(247, 37, 133, 0.2);
-            color: var(--accent);
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-weight: bold;
-            font-size: 11px;
-            border: 1px solid rgba(247, 37, 133, 0.4);
-        }
-
-        .room-details {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        .room-name {
-            font-size: 13px;
-            font-weight: bold;
-            color: var(--text-main);
-        }
-
-        .room-meta {
-            font-size: 11px;
-            color: var(--text-sub);
-        }
-
-        .live-right {
-            text-align: right;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 4px;
-        }
-
-        .countdown-tag {
-            background: rgba(255, 235, 59, 0.1);
-            color: #ffeb3b;
-            border: 1px solid rgba(255, 235, 59, 0.3);
-            padding: 2px 6px;
-            border-radius: 6px;
-            font-size: 11px;
-            font-family: monospace;
-            font-weight: bold;
-        }
-
-        .btn-join {
-            background: var(--success);
-            color: #0b0e14;
-            border: none;
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 11px;
-            cursor: pointer;
-            text-decoration: none;
-        }
-
-        /* Modal Popups */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(4px);
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-        }
-
-        .modal-window {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 25px;
-            width: 90%;
-            max-width: 420px;
-            position: relative;
-            text-align: center;
-        }
-
-        .modal-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--text-main);
-            margin-bottom: 15px;
-        }
-
-        .btn-close {
-            position: absolute;
-            top: 12px;
-            right: 15px;
-            background: none;
-            border: none;
-            color: var(--text-sub);
-            font-size: 20px;
-            cursor: pointer;
-        }
-
-        .btn-generate {
-            background: #238636;
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 13px;
-            cursor: pointer;
-            margin-bottom: 15px;
-            width: 100%;
-        }
-
-        .key-list {
-            max-height: 200px;
-            overflow-y: auto;
-            margin: 15px 0;
-            text-align: left;
-        }
-
-        .key-item {
-            background: var(--bg-color);
-            border: 1px solid var(--border);
-            padding: 10px 12px;
-            margin-bottom: 10px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .key-info {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-        }
-
-        .key-code {
-            font-family: monospace;
-            font-weight: bold;
-            font-size: 12px;
-            color: var(--accent);
-        }
-
-        .key-expire {
-            font-size: 10px;
-            color: var(--text-sub);
-        }
-
-        .action-btns {
-            display: flex;
-            gap: 6px;
-        }
-
-        .btn-copy {
-            background: #30363d;
-            color: white;
-            border: none;
-            padding: 4px 8px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 11px;
-        }
-
-        .btn-delete {
-            background-color: var(--error);
-            color: white;
-            border: none;
-            padding: 4px 8px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 11px;
-            font-weight: bold;
-        }
+        body { background-color: #0b0f19; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
     </style>
 </head>
-<body>
+<body class="max-w-md mx-auto p-3 min-h-screen space-y-3">
 
-    <div class="container">
-        <!-- Nút Admin trực tiếp góc phải -->
-        <button class="admin-shortcut" onclick="openAdminAuth()">Admin</button>
-
-        <div class="status-badge">
-            <span class="status-dot"></span> HỆ THỐNG HOẠT ĐỘNG
-        </div>
-        <h2 class="title">RUONGTESTLINKVIP</h2>
-
-        <div id="loginSection">
-            <div class="input-group">
-                <input type="text" id="keyInput" class="input-field" placeholder="Nhập key kích hoạt...">
-            </div>
-            
-            <button class="btn-submit" id="holdBtn">KÍCH HOẠT KEY</button>
-            <div id="msgBox" class="message-box"></div>
+    <!-- THANH NHẬP KEY Ở PHÍA TRÊN -->
+    <div class="bg-slate-900 border border-blue-500/40 p-3.5 rounded-2xl shadow-lg space-y-2.5">
+        <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-amber-400">🔑 KÍCH HOẠT MỞ KHÓA LIVE (1 GIỜ)</span>
+            <span id="keyTimerBadge" class="text-[11px] font-mono text-emerald-400 hidden"></span>
         </div>
 
-        <div id="activeSection" style="display: none;" class="dashboard-section">
-            <div class="session-info">
-                <div>
-                    <span style="color: var(--text-sub);">Key hạn:</span> <strong id="activeKeyDisplay" style="color: var(--accent);">VIP</strong>
-                </div>
-                <div>
-                    <span style="color: var(--text-sub);">Hết hạn sau:</span> <strong id="countdownDisplay" style="color: var(--success);">60:00</strong>
-                </div>
-            </div>
-
-            <p style="font-size: 12px; color: var(--text-sub); margin-bottom: 10px; text-align: center;">
-                🔥 Đang quét LiveMira (Rương 20/16 tự động làm mới mỗi 2s):
-            </p>
-
-            <div class="live-room-list" id="liveRoomList"></div>
+        <div id="keyInputBox" class="flex gap-2">
+            <input type="text" id="keyInput" placeholder="Nhập mã THUAN-XXXX-XXXX-XXXX-XXXX..." 
+                   class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-amber-400">
+            <button id="btnActivate" onclick="activateKey()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2 rounded-xl shrink-0">
+                Mở khóa
+            </button>
         </div>
+        <p id="statusMsg" class="text-[11px] text-red-400 hidden"></p>
     </div>
 
-    <!-- Modal Nhập Password Admin -->
-    <div class="modal-overlay" id="adminAuthModal">
-        <div class="modal-window">
-            <button class="btn-close" onclick="closeModal('adminAuthModal')">&times;</button>
-            <h3 class="modal-title">XÁC NHẬN ADMIN</h3>
-            <div class="input-group">
-                <input type="password" id="adminPassInput" class="input-field" placeholder="Nhập mật khẩu Admin...">
-            </div>
-            <button class="btn-submit" onclick="verifyAdminPassword()">XÁC NHẬN</button>
+    <!-- KHUNG NHẬP USERNAME THEO DÕI -->
+    <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl space-y-2">
+        <div class="flex gap-2">
+            <input type="text" id="usernameInput" placeholder="Nhập username theo dõi (tự bỏ @)..." 
+                   class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+            <button onclick="addUser()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-4 py-2 rounded-xl">
+                Theo dõi
+            </button>
         </div>
+        <div id="userList" class="flex flex-wrap gap-1.5"></div>
     </div>
 
-    <!-- Modal Bảng Quản Lý Admin -->
-    <div class="modal-overlay" id="adminPanelModal">
-        <div class="modal-window">
-            <button class="btn-close" onclick="closeModal('adminPanelModal')">&times;</button>
-            <h3 class="modal-title">QUẢN LÝ KEY ADMIN</h3>
-            
-            <button class="btn-generate" onclick="generateNewKey()">+ TẠO KEY VIP MỚI (HẠN 1 NGÀY)</button>
-            
-            <div class="key-list" id="keyListContainer"></div>
-            
-            <button class="btn-submit" onclick="closeModal('adminPanelModal')" style="background: var(--border);">ĐÓNG BẢNG</button>
-        </div>
+    <!-- TAB LỌC RƯƠNG / TÚI -->
+    <div class="grid grid-cols-3 bg-slate-900 p-1 rounded-xl border border-slate-800">
+        <button onclick="setTab('ALL')" id="tab-ALL" class="py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white">Tất cả</button>
+        <button onclick="setTab('RƯƠNG')" id="tab-RƯƠNG" class="py-1.5 text-xs font-bold rounded-lg text-slate-400">Rương</button>
+        <button onclick="setTab('TÚI')" id="tab-TÚI" class="py-1.5 text-xs font-bold rounded-lg text-slate-400">Túi</button>
     </div>
 
-<script>
-    let holdTimer;
-    let holdCount = 0;
-    let failCount = 0;
-    const maxFails = 5;
-    let currentActiveKey = null;
-    let liveRefreshInterval = null;
+    <!-- DANH SÁCH RƯƠNG & TÚI -->
+    <div id="chestContainer" class="space-y-2.5 pb-6"></div>
+    <script>
+        // THAY LINK FIREBASE CỦA BẠN VÀO ĐÂY
+        const FIREBASE_URL = "https://firebaseio.com";
 
-    const holdBtn = document.getElementById('holdBtn');
-    const keyInput = document.getElementById('keyInput');
-    const msgBox = document.getElementById('msgBox');
+        let currentTab = 'ALL';
+        let trackedUsers = JSON.parse(localStorage.getItem('radar_users') || '[]');
+        let chestsData = [];
 
-    if (!localStorage.getItem('adminKeysData')) {
-        const defaultKeys = [
-            { key: 'FREE-AGVP-85DD-VDU5-MPH2', expire: Date.now() + 86400000 },
-            { key: 'FREE-DXZW-9BNW-6KRD-VMQB', expire: Date.now() + 86400000 }
-        ];
-        localStorage.setItem('adminKeysData', JSON.stringify(defaultKeys));
-    }
+        function isUnlocked() {
+            const expireAt = parseInt(localStorage.getItem('radar_unlock_until') || '0');
+            return Math.floor(Date.now() / 1000) < expireAt;
+        }
 
-    function showMessage(text, type) {
-        msgBox.className = `message-box ${type}`;
-        msgBox.innerText = text;
-    }
+        function getPenaltyRemaining() {
+            const penaltyUntil = parseInt(localStorage.getItem('radar_penalty_until') || '0');
+            return Math.max(0, penaltyUntil - Math.floor(Date.now() / 1000));
+        }
 
-    // Giữ nút 10 giây mở Admin
-    const startHold = (e) => {
-        holdCount = 10;
-        holdTimer = setInterval(() => {
-            holdCount--;
-            if (holdCount <= 0) {
-                clearInterval(holdTimer);
-                msgBox.style.display = "none";
-                openAdminAuth();
+        function recordFailedAttempt() {
+            let fails = parseInt(localStorage.getItem('radar_fail_count') || '0') + 1;
+            if (fails >= 3) {
+                localStorage.setItem('radar_penalty_until', Math.floor(Date.now() / 1000) + 300);
+                localStorage.setItem('radar_fail_count', '0');
+            } else {
+                localStorage.setItem('radar_fail_count', fails.toString());
             }
-        }, 1000);
-    };
-
-    const cancelHold = () => { clearInterval(holdTimer); };
-
-    holdBtn.addEventListener('mousedown', startHold);
-    holdBtn.addEventListener('mouseup', cancelHold);
-    holdBtn.addEventListener('mouseleave', cancelHold);
-    holdBtn.addEventListener('touchstart', startHold);
-    holdBtn.addEventListener('touchend', cancelHold);
-
-    function openAdminAuth() {
-        document.getElementById('adminAuthModal').style.display = 'flex';
-        document.getElementById('adminPassInput').value = '';
-        document.getElementById('adminPassInput').focus();
-    }
-
-    // Xử lý nút Kích Hoạt Key
-    holdBtn.addEventListener('click', () => {
-        if (holdCount < 10 && holdCount > 0) return;
-
-        const enteredKey = keyInput.value.trim();
-        if (!enteredKey) {
-            showMessage("Vui lòng nhập key hợp lệ!", "error");
-            return;
+            return fails;
         }
 
-        // 1. Kiểm tra nếu nhập trực tiếp THUANDEPTRAI -> Mở bảng xác nhận Admin ngay lập tức
-        if (enteredKey === "THUANDEPTRAI") {
-            keyInput.value = "";
-            openAdminAuth();
-            return;
+        async function activateKey() {
+            if (getPenaltyRemaining() > 0) return;
+
+            const input = document.getElementById('keyInput');
+            const code = input.value.trim().toUpperCase();
+            const msgEl = document.getElementById('statusMsg');
+
+            if (!code) return;
+
+            try {
+                const res = await fetch(`${FIREBASE_URL}/${code}.json`);
+                const keyData = await res.json();
+                const now = Math.floor(Date.now() / 1000);
+
+                if (!keyData || keyData.status !== 'unused' || (now - keyData.created_at > 30 * 86400)) {
+                    const failCount = recordFailedAttempt();
+                    msgEl.classList.remove('hidden');
+                    if (failCount >= 3) {
+                        msgEl.textContent = "⛔ Nhập sai/Key đã dùng 3 lần! Đã khóa nhập trong 5 phút.";
+                    } else {
+                        msgEl.textContent = `❌ Key không hợp lệ hoặc đã sử dụng (Sai ${failCount}/3 lần).`;
+                    }
+                    return;
+                }
+
+                await fetch(`${FIREBASE_URL}/${code}.json`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'used', used_at: now })
+                });
+
+                localStorage.setItem('radar_unlock_until', now + 3600);
+                localStorage.setItem('radar_fail_count', '0');
+                input.value = '';
+                msgEl.classList.add('hidden');
+                updateLockUI();
+                renderChests();
+            } catch (e) {
+                msgEl.classList.remove('hidden');
+                msgEl.textContent = "⚠️ Lỗi kết nối máy chủ kiểm tra Key!";
+            }
         }
 
-        // 2. Kiểm tra key trong danh sách hợp lệ
-        let savedKeys = JSON.parse(localStorage.getItem('adminKeysData')) || [];
-        const foundKey = savedKeys.find(item => item.key === enteredKey);
+        function updateLockUI() {
+            const now = Math.floor(Date.now() / 1000);
+            const expireAt = parseInt(localStorage.getItem('radar_unlock_until') || '0');
+            const badge = document.getElementById('keyTimerBadge');
+            const inputBox = document.getElementById('keyInputBox');
+            const msgEl = document.getElementById('statusMsg');
 
-        if (foundKey) {
-            if (Date.now() > foundKey.expire) {
-                showMessage("Key này đã hết hạn 1 ngày sử dụng!", "error");
+            if (now < expireAt) {
+                const rem = expireAt - now;
+                const m = String(Math.floor(rem / 60)).padStart(2, '0');
+                const s = String(rem % 60).padStart(2, '0');
+                badge.textContent = `🔓 Còn lại: ${m}:${s}`;
+                badge.classList.remove('hidden');
+                inputBox.classList.add('hidden');
+                return;
+            } else {
+                badge.classList.add('hidden');
+                inputBox.classList.remove('hidden');
+            }
+
+            const penalty = getPenaltyRemaining();
+            if (penalty > 0) {
+                const pm = String(Math.floor(penalty / 60)).padStart(2, '0');
+                const ps = String(penalty % 60).padStart(2, '0');
+                document.getElementById('keyInput').disabled = true;
+                document.getElementById('btnActivate').disabled = true;
+                msgEl.classList.remove('hidden');
+                msgEl.textContent = `⏳ Tạm khóa nhập Key do sai 3 lần. Thử lại sau ${pm}:${ps}`;
+            } else {
+                document.getElementById('keyInput').disabled = false;
+                document.getElementById('btnActivate').disabled = false;
+            }
+        }
+
+        function maskUsername(name) {
+            if (name.length <= 4) return name[0] + "***";
+            const start = name.slice(0, 3);
+            const end = name.slice(-4);
+            return `${start}***${end}`;
+        }
+
+        function addUser() {
+            const input = document.getElementById('usernameInput');
+            const clean = input.value.replace(/^@+/, '').trim().toLowerCase();
+            if (!clean) return;
+            if (!trackedUsers.includes(clean)) {
+                trackedUsers.push(clean);
+                localStorage.setItem('radar_users', JSON.stringify(trackedUsers));
+            }
+            input.value = '';
+            renderUsers();
+        }
+
+        function removeUser(u) {
+            trackedUsers = trackedUsers.filter(x => x !== u);
+            localStorage.setItem('radar_users', JSON.stringify(trackedUsers));
+            renderUsers();
+        }
+
+        function renderUsers() {
+            const listEl = document.getElementById('userList');
+            listEl.innerHTML = trackedUsers.map(u => `
+                <span class="inline-flex items-center gap-1.5 bg-slate-800 text-xs px-2.5 py-1 rounded-full border border-slate-700">
+                    <span>${u}</span>
+                    <span class="text-[9px] text-slate-400">(Quét 1p nếu off)</span>
+                    <button onclick="removeUser('${u}')" class="text-red-400 font-bold ml-1">×</button>
+                </span>
+            `).join('');
+        }
+
+        function setTab(tab) {
+            currentTab = tab;
+            ['ALL', 'RƯƠNG', 'TÚI'].forEach(t => {
+                document.getElementById('tab-' + t).className = (t === tab)
+                    ? 'py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white'
+                    : 'py-1.5 text-xs font-bold rounded-lg text-slate-400';
+            });
+            renderChests();
+        }
+
+        function copyComment(txt) {
+            navigator.clipboard.writeText(txt);
+            alert("Đã chép bình luận: " + txt);
+        }
+
+        function renderChests() {
+            const container = document.getElementById('chestContainer');
+            const now = Math.floor(Date.now() / 1000);
+            const unlocked = isUnlocked();
+
+            let list = chestsData
+                .filter(c => c.unpack_at >= now)
+                .filter(c => currentTab === 'ALL' || c.type === currentTab)
+                .sort((a, b) => a.unpack_at - b.unpack_at);
+
+            if (list.length === 0) {
+                container.innerHTML = '<div class="text-center text-slate-500 text-xs py-10">Đang quét rương & túi từ các phòng live...</div>';
                 return;
             }
-            currentActiveKey = enteredKey;
-            document.getElementById('loginSection').style.display = 'none';
-            document.getElementById('activeSection').style.display = 'block';
-            document.getElementById('activeKeyDisplay').innerText = enteredKey.substring(0, 12) + '...';
-            
-            startSessionTimer(60 * 60);
-            startLiveMiraScanner();
-        } else {
-            // Nhập sai key -> Đếm số lần lỗi x/5
-            failCount++;
-            if (failCount >= maxFails) {
-                showMessage(`Key không tồn tại hoặc đã bị khóa tạm thời! (${failCount}/${maxFails})`, "error");
-            } else {
-                showMessage(`Key đã được sử dụng hoặc sai key, vui lòng thử lại! (${failCount}/${maxFails})`, "error");
-            }
-        }
-    });
 
-    function generateNewKey() {
-        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-        const segment = () => Array.from({length: 4}, () => chars.charAt(Math.floor(Math.random() * chars.length))).join('');
-        const newKeyCode = `FREE-${segment()}-${segment()}-${segment()}-${segment()}`;
-        
-        const expireTime = Date.now() + (24 * 60 * 60 * 1000);
-        let keys = JSON.parse(localStorage.getItem('adminKeysData')) || [];
-        keys.push({ key: newKeyCode, expire: expireTime });
-        localStorage.setItem('adminKeysData', JSON.stringify(keys));
-        renderKeyList();
-    }
+            container.innerHTML = list.map(item => {
+                const diff = Math.max(0, item.unpack_at - now);
+                const mins = String(Math.floor(diff / 60)).padStart(2, '0');
+                const secs = String(diff % 60).padStart(2, '0');
+                const openTime = new Date(item.unpack_at * 1000).toTimeString().split(' ')[0];
 
-    function verifyAdminPassword() {
-        const pass = document.getElementById('adminPassInput').value.trim();
-        if (pass === "THUANDEPTRAI") {
-            closeModal('adminAuthModal');
-            openAdminPanel();
-        } else {
-            alert("Sai mật khẩu Admin!");
-        }
-    }
+                const displayName = unlocked ? `@${item.username}` : `@${maskUsername(item.username)}`;
+                const liveLink = "https://tiktok.com@" + item.username + "/live";
+                const actionButton = unlocked
+                    ? `<a href="${liveLink}" target="_blank" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl">Mở LIVE</a>`
+                    : `<button onclick="alert('Vui lòng nhập Key kích hoạt ở phía trên để mở khóa link LIVE!')" class="bg-slate-800 border border-slate-700 text-slate-400 text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1">🔒 Mở LIVE</button>`;
 
-    function openAdminPanel() {
-        document.getElementById('adminPanelModal').style.display = 'flex';
-        renderKeyList();
-    }
+                let bagInfo = '';
+                if (item.type === 'TÚI') {
+                    const lv = item.fan_level > 0 ? `Túi LV${item.fan_level}` : 'Không cần Fan-club';
+                    const share = item.need_share ? 'Cần chia sẻ' : 'Không cần chia sẻ';
+                    bagInfo = `
+                        <div class="mt-2.5 pt-2 border-t border-slate-800 text-xs space-y-1.5">
+                            <div class="text-blue-400 font-semibold">${lv} · ${share}</div>
+                            ${item.comment ? `
+                            <div class="flex items-center justify-between bg-slate-950 p-2 rounded-lg border border-slate-800">
+                                <span class="text-slate-300 truncate pr-2">“${item.comment}”</span>
+                                <button onclick="copyComment('${item.comment}')" class="bg-slate-800 text-blue-400 px-2.5 py-1 rounded text-[11px] font-bold shrink-0">Chép</button>
+                            </div>` : ''}
+                        </div>
+                    `;
+                }
 
-    function renderKeyList() {
-        let keys = JSON.parse(localStorage.getItem('adminKeysData')) || [];
-        const container = document.getElementById('keyListContainer');
-
-        if (keys.length === 0) {
-            container.innerHTML = '<p style="font-size: 13px; color: var(--text-sub); text-align: center;">Chưa có key nào.</p>';
-            return;
-        }
-
-        let html = '';
-        keys.forEach((item, index) => {
-            const expireDate = new Date(item.expire).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) + ' - ' + new Date(item.expire).toLocaleDateString();
-            html += `
-                <div class="key-item">
-                    <div class="key-info">
-                        <span class="key-code">${item.key}</span>
-                        <span class="key-expire">Hạn: ${expireDate}</span>
+                return `
+                <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-bold text-sm text-white">${displayName}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/30">${item.type}</span>
                     </div>
-                    <div class="action-btns">
-                        <button class="btn-copy" onclick="copyKey('${item.key}')">Copy</button>
-                        <button class="btn-delete" onclick="deleteKey(${index}, '${item.key}')">Xóa</button>
+                    <div class="flex items-center justify-between">
+                                             <div class="bg-red-500/10 border border-red-500/30 text-red-400 px-3 py-1.5 rounded-xl text-center min-w-[70px]">
+                                <div class="text-base font-black leading-tight">${mins}:${secs}</div>
+                                <div class="text-[9px] uppercase">Còn lại</div>
+                            </div>
+                            <div class="text-xs space-y-0.5">
+                                <div class="font-bold text-amber-400">${item.coins} xu · <span class="text-slate-200">${item.quantity}</span> · Ratio ${item.ratio}</div>
+                                <div class="text-slate-400 text-[11px]">Giờ mở: ${openTime}</div>
+                            </div>
+                        </div>
+                        ${actionButton}
                     </div>
+                    ${bagInfo}
                 </div>
-            `;
-        });
-        container.innerHTML = html;
-    }
-
-    function copyKey(text) {
-        navigator.clipboard.writeText(text);
-        alert("Đã sao chép key: " + text);
-    }
-
-    function deleteKey(index, keyVal) {
-        let keys = JSON.parse(localStorage.getItem('adminKeysData')) || [];
-        keys.splice(index, 1);
-        localStorage.setItem('adminKeysData', JSON.stringify(keys));
-        renderKeyList();
-
-        if (currentActiveKey === keyVal) {
-            kickToHome();
+                `;
+            }).join('');
         }
-    }
 
-    function kickToHome() {
-        document.getElementById('activeSection').style.display = 'none';
-        document.getElementById('loginSection').style.display = 'block';
-        keyInput.value = '';
-        showMessage("Admin đã xóa key!", "error");
-        currentActiveKey = null;
-        if (liveRefreshInterval) clearInterval(liveRefreshInterval);
-    }
+        window.onload = () => {
+            const now = Math.floor(Date.now() / 1000);
+            chestsData = [
+                { username: "userlive8729", type: "RƯƠNG", coins: 55, quantity: "55/55", ratio: 1, unpack_at: now + 80 },
+                { username: "shopquatang99", type: "TÚI", coins: 20, quantity: "10/5", ratio: 2, unpack_at: now + 150, fan_level: 3, need_share: true, comment: "Săn túi may mắn" }
+            ];
+            renderUsers();
+            updateLockUI();
+            renderChests();
 
-    function closeModal(id) {
-        document.getElementById(id).style.display = 'none';
-    }
-
-    window.addEventListener('storage', () => {
-        if (currentActiveKey) {
-            let keys = JSON.parse(localStorage.getItem('adminKeysData')) || [];
-            let exists = keys.some(k => k.key === currentActiveKey);
-            if (!exists) kickToHome();
+            setInterval(() => {
+                updateLockUI();
+                renderChests();
+            }, 1000);
+        };
+    </script>
+</body>
+</html>
+       <div class="flex items-center gap-3">
+                            <div class="bg-red-500/10 border border-red-500/30 text-red-400 px-3 py-1.5 rounded-xl text-center min-w-[70px]">
+                                <div class="text-base font-black leading-tight">${mins}:${secs}</div>
+                                <div class="text-[9px] uppercase">Còn lại</div>
+                            </div>
+                            <div class="text-xs space-y-0.5">
+                                <div class="font-bold text-amber-400">${item.coins} xu · <span class="text-slate-200">${item.quantity}</span> · Ratio ${item.ratio}</div>
+                                <div class="text-slate-400 text-[11px]">Giờ mở: ${openTime}</div>
+                            </div>
+                        </div>
+                        ${actionButton}
+                    </div>
+                    ${bagInfo}
+                </div>
+                `;
+            }).join('');
         }
-    });
 
-    function startSessionTimer(duration) {
-        let timer = duration, minutes, seconds;
-        const display = document.getElementById('countdownDisplay');
-        const interval = setInterval(() => {
-            minutes = parseInt(timer / 60, 10);
-            seconds = parseInt(timer % 60, 10);
-            display.textContent = (minutes < 10 ? "0" + minutes : minutes) + ":" + (seconds < 10 ? "0" + seconds : seconds);
-            if (--timer < 0) {
-                clea
+        window.onload = () => {
+            const now = Math.floor(Date.now() / 1000);
+            chestsData = [
+                { username: "userlive8729", type: "RƯƠNG", coins: 55, quantity: "55/55", ratio: 1, unpack_at: now + 80 },
+                { username: "shopquatang99", type: "TÚI", coins: 20, quantity: "10/5", ratio: 2, unpack_at: now + 150, fan_level: 3, need_share: true, comment: "Săn túi may mắn" }
+            ];
+            renderUsers();
+            updateLockUI();
+            renderChests();
+
+            setInterval(() => {
+                updateLockUI();
+                renderChests();
+            }, 1000);
+        };
+    </script>
+</body>
+</html>
