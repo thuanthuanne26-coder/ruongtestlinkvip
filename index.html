@@ -275,46 +275,7 @@
 
         window.onload = () => {
             const now = Math.floor(Date.now() / 1000);
-            chestsData = [
-                { username: "userlive8729", type: "RƯƠNG", coins: 55, quantity: "55/55", ratio: 1, unpack_at: now + 80 },
-                { username: "shopquatang99", type: "TÚI", coins: 20, quantity: "10/5", ratio: 2, unpack_at: now + 150, fan_level: 3, need_share: true, comment: "Săn túi may mắn" }
-            ];
-            renderUsers();
-            updateLockUI();
-            renderChests();
-
-            setInterval(() => {
-                updateLockUI();
-                renderChests();
-            }, 1000);
-        };
-    </script>
-</body>
-</html>
-       <div class="flex items-center gap-3">
-                            <div class="bg-red-500/10 border border-red-500/30 text-red-400 px-3 py-1.5 rounded-xl text-center min-w-[70px]">
-                                <div class="text-base font-black leading-tight">${mins}:${secs}</div>
-                                <div class="text-[9px] uppercase">Còn lại</div>
-                            </div>
-                            <div class="text-xs space-y-0.5">
-                                <div class="font-bold text-amber-400">${item.coins} xu · <span class="text-slate-200">${item.quantity}</span> · Ratio ${item.ratio}</div>
-                                <div class="text-slate-400 text-[11px]">Giờ mở: ${openTime}</div>
-                            </div>
-                        </div>
-                        ${actionButton}
-                    </div>
-                    ${bagInfo}
-                </div>
-                `;
-            }).join('');
-        }
-
-        window.onload = () => {
-            const now = Math.floor(Date.now() / 1000);
-            chestsData = [
-                { username: "userlive8729", type: "RƯƠNG", coins: 55, quantity: "55/55", ratio: 1, unpack_at: now + 80 },
-                { username: "shopquatang99", type: "TÚI", coins: 20, quantity: "10/5", ratio: 2, unpack_at: now + 150, fan_level: 3, need_share: true, comment: "Săn túi may mắn" }
-            ];
+            chestsData = [];
             renderUsers();
             updateLockUI();
             renderChests();
