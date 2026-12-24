@@ -273,18 +273,35 @@
             }).join('');
         }
 
+                const CHESTS_URL = "https://firebasedatabase.app";
+
+        async function fetchRealChests() {
+            try {
+                const res = await fetch(CHESTS_URL);
+                const data = await res.json();
+                if (!data) {
+                    chestsData = [];
+                    return;
+                }
+                chestsData = Object.values(data);
+            } catch (e) {
+                console.error("Lỗi tải dữ liệu rương:", e);
+            }
+        }
+
         window.onload = () => {
-            const now = Math.floor(Date.now() / 1000);
-            chestsData = [];
             renderUsers();
             updateLockUI();
-            renderChests();
+            fetchRealChests();
 
             setInterval(() => {
                 updateLockUI();
                 renderChests();
             }, 1000);
+
+            setInterval(fetchRealChests, 3000);
         };
+
     </script>
 </body>
 </html>
