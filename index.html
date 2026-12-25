@@ -1,307 +1,183 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Radar Rương & Túi TikTok Live</title>
-    <script src="https://tailwindcss.com"></script>
-    <style>
-        body { background-color: #0b0f19; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7657ee">
+<title>LIVE BOTS</title>
+<style>
+:root{font-family:system-ui,Arial,sans-serif;color:#292642;background:#f7f7ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(145deg,#f2efff,#fff6fb 55%,#effaff)}
+header{padding:26px 18px;color:white;background:linear-gradient(110deg,#7057ed,#a35de8,#ee78a7)}
+.top,main{max-width:1050px;margin:auto}
+h1{margin:0;font-size:28px}
+header p{margin:7px 0 0;opacity:.92}
+main{padding:20px 14px 40px}
+.card{background:white;border:1px solid #eceafd;border-radius:19px;padding:17px;margin-bottom:16px;box-shadow:0 7px 24px #5142a00c}
+h2{font-size:18px;margin:0 0 14px}
+.vip{background:linear-gradient(120deg,#fff,#f6f1ff)}
+input{width:100%;min-width:0;padding:13px;border:1px solid #ddd9f3;border-radius:11px;font-size:15px;outline:none}
+input:focus{border-color:#8065ed}
+button{border:0;border-radius:11px;padding:12px 16px;font-weight:700;font-size:14px;color:white;background:#7657e9;cursor:pointer}
+button.secondary{background:#eeeaff;color:#6048c9}
+button.danger{background:#fff0f2;color:#d34c6b}
+.line{display:flex;gap:9px;flex-wrap:wrap}
+.line input{flex:1}
+.note{font-size:13px;color:#77748b;margin-top:9px}
+.status{font-size:13px;margin-top:10px;color:#6550c7}
+.tag{display:inline-block;background:#f0edff;color:#684bd1;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{padding:15px;background:white;border-radius:15px;border:1px solid #eceafd}
+.stat b{display:block;font-size:22px;color:#7657e9}
+.stat span{font-size:12px;color:#77748b}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.room{border:1px solid #eceafd;border-radius:15px;padding:14px;background:white}
+.room h3{margin:0 0 9px;font-size:15px}
+.empty{grid-column:1/-1;text-align:center;padding:30px 12px;color:#858197;background:#faf9ff;border-radius:14px}
+.watchrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #f0eff7}
+.watchrow:last-child{border:0}
+.watchrow small{display:block;color:#888;margin-top:4px}
+footer{text-align:center;color:#918da3;font-size:12px;padding:15px}
+.preview{background:#fff7df;border:1px solid #ffe5a1;color:#89621c;border-radius:12px;padding:11px;font-size:12px;margin-bottom:15px}
+[hidden]{display:none!important}
+@media(max-width:600px){.rooms{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:11px}.stat b{font-size:19px}header{padding:21px 16px}}
+</style>
 </head>
-<body class="max-w-md mx-auto p-3 min-h-screen space-y-3">
+<body>
+<header><div class="top">
+<h1>🌈 LIVE BOTS</h1>
+<p>Hệ thống theo dõi LIVE và phát hiện rương, túi</p>
+</div></header>
+<main>
+<div class="preview">👁️ CHẾ ĐỘ XEM TRƯỚC — Giao diện chưa kết nối máy chủ. VIP và dữ liệu LIVE chưa hoạt động thật.</div>
 
-    <!-- THANH NHẬP KEY Ở PHÍA TRÊN -->
-    <div class="bg-slate-900 border border-blue-500/40 p-3.5 rounded-2xl shadow-lg space-y-2.5">
-        <div class="flex justify-between items-center">
-            <span class="text-xs font-bold text-amber-400">🔑 KÍCH HOẠT MỞ KHÓA LIVE (1 GIỜ)</span>
-            <span id="keyTimerBadge" class="text-[11px] font-mono text-emerald-400 hidden"></span>
-        </div>
+<section class="card vip">
+<h2>🔐 Kích hoạt VIP</h2>
+<div id="vipOff">
+<div class="line">
+<input id="keyInput" placeholder="Nhập mã VIP..." autocomplete="off">
+<button onclick="activatePreview()">Kích hoạt thử</button>
+</div>
+<p class="note">Đây chỉ là giao diện xem trước, chưa xác thực mã VIP.</p>
+</div>
+<div id="vipOn" hidden>
+<div class="line" style="justify-content:space-between;align-items:center">
+<span class="tag">✓ CHẾ ĐỘ XEM TRƯỚC</span>
+<button class="danger" onclick="detachPreview()">Gỡ</button>
+</div>
+<p class="note">Chưa có kết nối máy chủ VIP.</p>
+</div>
+<div class="status" id="vipMessage"></div>
+</section>
 
-        <div id="keyInputBox" class="flex gap-2">
-            <input type="text" id="keyInput" placeholder="Nhập mã THUAN-XXXX-XXXX-XXXX-XXXX..." 
-                   class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-amber-400">
-            <button id="btnActivate" onclick="activateKey()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2 rounded-xl shrink-0">
-                Mở khóa
-            </button>
-        </div>
-        <p id="statusMsg" class="text-[11px] text-red-400 hidden"></p>
-    </div>
+<div id="app" hidden>
+<div class="stats">
+<div class="stat"><b>0</b><span>LIVE có dữ liệu</span></div>
+<div class="stat"><b id="watchCount">0</b><span>Đang theo dõi</span></div>
+<div class="stat"><b>0</b><span>Tổng rương</span></div>
+</div>
 
-    <!-- KHUNG NHẬP USERNAME THEO DÕI -->
-    <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl space-y-2">
-        <div class="flex gap-2">
-            <input type="text" id="usernameInput" placeholder="Nhập username theo dõi (tự bỏ @)..." 
-                   class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
-            <button onclick="addUser()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-4 py-2 rounded-xl">
-                Theo dõi
-            </button>
-        </div>
-        <div id="userList" class="flex flex-wrap gap-1.5"></div>
-    </div>
+<section class="card">
+<div class="line" style="justify-content:space-between;align-items:center">
+<h2>🎁 Danh sách LIVE</h2>
+<button class="secondary" onclick="refreshPreview()">↻ Làm mới</button>
+</div>
+<div class="rooms">
+<div class="empty">🎈 Chưa có LIVE nào được gửi về.<br><small>Đang chờ bộ theo dõi TikTok kết nối.</small></div>
+</div>
+<p class="note">Không tạo dữ liệu LIVE giả.</p>
+</section>
 
-    <!-- TAB LỌC RƯƠNG / TÚI -->
-    <div class="grid grid-cols-3 bg-slate-900 p-1 rounded-xl border border-slate-800">
-        <button onclick="setTab('ALL')" id="tab-ALL" class="py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white">Tất cả</button>
-        <button onclick="setTab('RƯƠNG')" id="tab-RƯƠNG" class="py-1.5 text-xs font-bold rounded-lg text-slate-400">Rương</button>
-        <button onclick="setTab('TÚI')" id="tab-TÚI" class="py-1.5 text-xs font-bold rounded-lg text-slate-400">Túi</button>
-    </div>
+<section class="card">
+<h2>👀 Danh sách theo dõi TikTok</h2>
+<div class="line">
+<input id="usernameInput" placeholder="Nhập username TikTok">
+<button onclick="addPreview()">+ Thêm</button>
+</div>
+<div class="status" id="watchMessage"></div>
+<div id="watchList"><p class="note">Chưa có tài khoản nào.</p></div>
+</section>
+</div>
+</main>
+<footer>LIVE BOTS · Giao diện dành cho điện thoại</footer>
 
-    <!-- DANH SÁCH RƯƠNG & TÚI -->
-    <div id="chestContainer" class="space-y-2.5 pb-6"></div>
-    <script>
-        // THAY LINK FIREBASE CỦA BẠN VÀO ĐÂY
-        const FIREBASE_URL = "https://" + "radar-ruong-default-rtdb.asia-southeast1.firebasedatabase.app/keys";
-        
-        let currentTab = 'ALL';
-        let trackedUsers = JSON.parse(localStorage.getItem('radar_users') || '[]');
-        let chestsData = [];
+<script>
+let users=[];
+const $=id=>document.getElementById(id);
 
-        function isUnlocked() {
-            const expireAt = parseInt(localStorage.getItem('radar_unlock_until') || '0');
-            return Math.floor(Date.now() / 1000) < expireAt;
-        }
+function activatePreview(){
+const key=$("keyInput").value.trim();
+if(!key){$("vipMessage").textContent="Vui lòng nhập nội dung.";return}
+$("vipOff").hidden=true;
+$("vipOn").hidden=false;
+$("app").hidden=false;
+$("vipMessage").textContent="Đã mở chế độ xem trước.";
+renderUsers();
+}
 
-        function getPenaltyRemaining() {
-            const penaltyUntil = parseInt(localStorage.getItem('radar_penalty_until') || '0');
-            return Math.max(0, penaltyUntil - Math.floor(Date.now() / 1000));
-        }
+function detachPreview(){
+$("vipOff").hidden=false;
+$("vipOn").hidden=true;
+$("app").hidden=true;
+$("keyInput").value="";
+$("vipMessage").textContent="Đã thoát chế độ xem trước.";
+}
 
-        function recordFailedAttempt() {
-            let fails = parseInt(localStorage.getItem('radar_fail_count') || '0') + 1;
-            if (fails >= 3) {
-                localStorage.setItem('radar_penalty_until', Math.floor(Date.now() / 1000) + 300);
-                localStorage.setItem('radar_fail_count', '0');
-            } else {
-                localStorage.setItem('radar_fail_count', fails.toString());
-            }
-            return fails;
-        }
+function refreshPreview(){
+$("watchMessage").textContent="Chưa kết nối máy chủ LIVE.";
+}
 
-        async function activateKey() {
-            if (getPenaltyRemaining() > 0) return;
+function addPreview(){
+const input=$("usernameInput");
+const username=input.value.trim().replace(/^@/,"");
+if(!/^[a-zA-Z0-9._]{2,24}$/.test(username)){
+$("watchMessage").textContent="Username không hợp lệ.";return;
+}
+if(users.some(u=>u.toLowerCase()===username.toLowerCase())){
+$("watchMessage").textContent="Tài khoản đã có.";return;
+}
+if(users.length>=20){
+$("watchMessage").textContent="Danh sách tối đa 20 tài khoản.";return;
+}
+users.push(username);
+input.value="";
+$("watchMessage").textContent="Đã thêm vào danh sách xem trước.";
+renderUsers();
+}
 
-            const input = document.getElementById('keyInput');
-            const code = input.value.trim().toUpperCase();
-            const msgEl = document.getElementById('statusMsg');
+function removePreview(username){
+users=users.filter(u=>u!==username);
+renderUsers();
+}
 
-            if (!code) return;
-
-            try {
-                const res = await fetch(`${FIREBASE_URL}/${code}.json`);
-                const keyData = await res.json();
-                const now = Math.floor(Date.now() / 1000);
-
-                if (!keyData || keyData.status !== 'unused' || (now - keyData.created_at > 30 * 86400)) {
-                    const failCount = recordFailedAttempt();
-                    msgEl.classList.remove('hidden');
-                    if (failCount >= 3) {
-                        msgEl.textContent = "⛔ Nhập sai/Key đã dùng 3 lần! Đã khóa nhập trong 5 phút.";
-                    } else {
-                        msgEl.textContent = `❌ Key không hợp lệ hoặc đã sử dụng (Sai ${failCount}/3 lần).`;
-                    }
-                    return;
-                }
-
-                await fetch(`${FIREBASE_URL}/${code}.json`, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ status: 'used', used_at: now })
-                });
-
-                localStorage.setItem('radar_unlock_until', now + 3600);
-                localStorage.setItem('radar_fail_count', '0');
-                input.value = '';
-                msgEl.classList.add('hidden');
-                updateLockUI();
-                renderChests();
-            } catch (e) {
-                msgEl.classList.remove('hidden');
-                msgEl.textContent = "⚠️ Lỗi kết nối máy chủ kiểm tra Key!";
-            }
-        }
-
-        function updateLockUI() {
-            const now = Math.floor(Date.now() / 1000);
-            const expireAt = parseInt(localStorage.getItem('radar_unlock_until') || '0');
-            const badge = document.getElementById('keyTimerBadge');
-            const inputBox = document.getElementById('keyInputBox');
-            const msgEl = document.getElementById('statusMsg');
-
-            if (now < expireAt) {
-                const rem = expireAt - now;
-                const m = String(Math.floor(rem / 60)).padStart(2, '0');
-                const s = String(rem % 60).padStart(2, '0');
-                badge.textContent = `🔓 Còn lại: ${m}:${s}`;
-                badge.classList.remove('hidden');
-                inputBox.classList.add('hidden');
-                return;
-            } else {
-                badge.classList.add('hidden');
-                inputBox.classList.remove('hidden');
-            }
-
-            const penalty = getPenaltyRemaining();
-            if (penalty > 0) {
-                const pm = String(Math.floor(penalty / 60)).padStart(2, '0');
-                const ps = String(penalty % 60).padStart(2, '0');
-                document.getElementById('keyInput').disabled = true;
-                document.getElementById('btnActivate').disabled = true;
-                msgEl.classList.remove('hidden');
-                msgEl.textContent = `⏳ Tạm khóa nhập Key do sai 3 lần. Thử lại sau ${pm}:${ps}`;
-            } else {
-                document.getElementById('keyInput').disabled = false;
-                document.getElementById('btnActivate').disabled = false;
-            }
-        }
-
-        function maskUsername(name) {
-            if (name.length <= 4) return name[0] + "***";
-            const start = name.slice(0, 3);
-            const end = name.slice(-4);
-            return `${start}***${end}`;
-        }
-
-        function addUser() {
-            const input = document.getElementById('usernameInput');
-            const clean = input.value.replace(/^@+/, '').trim().toLowerCase();
-            if (!clean) return;
-            if (!trackedUsers.includes(clean)) {
-                trackedUsers.push(clean);
-                localStorage.setItem('radar_users', JSON.stringify(trackedUsers));
-            }
-            input.value = '';
-            renderUsers();
-        }
-
-        function removeUser(u) {
-            trackedUsers = trackedUsers.filter(x => x !== u);
-            localStorage.setItem('radar_users', JSON.stringify(trackedUsers));
-            renderUsers();
-        }
-
-        function renderUsers() {
-            const listEl = document.getElementById('userList');
-            listEl.innerHTML = trackedUsers.map(u => `
-                <span class="inline-flex items-center gap-1.5 bg-slate-800 text-xs px-2.5 py-1 rounded-full border border-slate-700">
-                    <span>${u}</span>
-                    <span class="text-[9px] text-slate-400">(Quét 1p nếu off)</span>
-                    <button onclick="removeUser('${u}')" class="text-red-400 font-bold ml-1">×</button>
-                </span>
-            `).join('');
-        }
-
-        function setTab(tab) {
-            currentTab = tab;
-            ['ALL', 'RƯƠNG', 'TÚI'].forEach(t => {
-                document.getElementById('tab-' + t).className = (t === tab)
-                    ? 'py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white'
-                    : 'py-1.5 text-xs font-bold rounded-lg text-slate-400';
-            });
-            renderChests();
-        }
-
-        function copyComment(txt) {
-            navigator.clipboard.writeText(txt);
-            alert("Đã chép bình luận: " + txt);
-        }
-
-        function renderChests() {
-            const container = document.getElementById('chestContainer');
-            const now = Math.floor(Date.now() / 1000);
-            const unlocked = isUnlocked();
-
-            let list = chestsData
-                .filter(c => c.unpack_at >= now)
-                .filter(c => currentTab === 'ALL' || c.type === currentTab)
-                .sort((a, b) => a.unpack_at - b.unpack_at);
-
-            if (list.length === 0) {
-                container.innerHTML = '<div class="text-center text-slate-500 text-xs py-10">Đang quét rương & túi từ các phòng live...</div>';
-                return;
-            }
-
-            container.innerHTML = list.map(item => {
-                const diff = Math.max(0, item.unpack_at - now);
-                const mins = String(Math.floor(diff / 60)).padStart(2, '0');
-                const secs = String(diff % 60).padStart(2, '0');
-                const openTime = new Date(item.unpack_at * 1000).toTimeString().split(' ')[0];
-
-                const displayName = unlocked ? `@${item.username}` : `@${maskUsername(item.username)}`;
-                const liveLink = "https://tiktok.com@" + item.username + "/live";
-                const actionButton = unlocked
-                    ? `<a href="${liveLink}" target="_blank" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl">Mở LIVE</a>`
-                    : `<button onclick="alert('Vui lòng nhập Key kích hoạt ở phía trên để mở khóa link LIVE!')" class="bg-slate-800 border border-slate-700 text-slate-400 text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1">🔒 Mở LIVE</button>`;
-
-                let bagInfo = '';
-                if (item.type === 'TÚI') {
-                    const lv = item.fan_level > 0 ? `Túi LV${item.fan_level}` : 'Không cần Fan-club';
-                    const share = item.need_share ? 'Cần chia sẻ' : 'Không cần chia sẻ';
-                    bagInfo = `
-                        <div class="mt-2.5 pt-2 border-t border-slate-800 text-xs space-y-1.5">
-                            <div class="text-blue-400 font-semibold">${lv} · ${share}</div>
-                            ${item.comment ? `
-                            <div class="flex items-center justify-between bg-slate-950 p-2 rounded-lg border border-slate-800">
-                                <span class="text-slate-300 truncate pr-2">“${item.comment}”</span>
-                                <button onclick="copyComment('${item.comment}')" class="bg-slate-800 text-blue-400 px-2.5 py-1 rounded text-[11px] font-bold shrink-0">Chép</button>
-                            </div>` : ''}
-                        </div>
-                    `;
-                }
-
-                return `
-                <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl">
-                    <div class="flex justify-between items-center mb-2">
-                        <span class="font-bold text-sm text-white">${displayName}</span>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/30">${item.type}</span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                                             <div class="bg-red-500/10 border border-red-500/30 text-red-400 px-3 py-1.5 rounded-xl text-center min-w-[70px]">
-                                <div class="text-base font-black leading-tight">${mins}:${secs}</div>
-                                <div class="text-[9px] uppercase">Còn lại</div>
-                            </div>
-                            <div class="text-xs space-y-0.5">
-                                <div class="font-bold text-amber-400">${item.coins} xu · <span class="text-slate-200">${item.quantity}</span> · Ratio ${item.ratio}</div>
-                                <div class="text-slate-400 text-[11px]">Giờ mở: ${openTime}</div>
-                            </div>
-                        </div>
-                        ${actionButton}
-                    </div>
-                    ${bagInfo}
-                </div>
-                `;
-            }).join('');
-        }
-
-                const CHESTS_URL = "https://firebasedatabase.app";
-
-        async function fetchRealChests() {
-            try {
-                const res = await fetch(CHESTS_URL);
-                const data = await res.json();
-                if (!data) {
-                    chestsData = [];
-                    return;
-                }
-                chestsData = Object.values(data);
-            } catch (e) {
-                console.error("Lỗi tải dữ liệu rương:", e);
-            }
-        }
-
-        window.onload = () => {
-            renderUsers();
-            updateLockUI();
-            fetchRealChests();
-
-            setInterval(() => {
-                updateLockUI();
-                renderChests();
-            }, 1000);
-
-            setInterval(fetchRealChests, 3000);
-        };
-
-    </script>
+function renderUsers(){
+$("watchCount").textContent=users.length;
+const root=$("watchList");
+root.replaceChildren();
+if(!users.length){
+const p=document.createElement("p");
+p.className="note";
+p.textContent="Chưa có tài khoản nào.";
+root.append(p);return;
+}
+users.forEach(username=>{
+const row=document.createElement("div");
+row.className="watchrow";
+const info=document.createElement("div");
+const name=document.createElement("b");
+name.textContent="@"+username;
+const small=document.createElement("small");
+small.textContent="Chưa kết nối bộ theo dõi";
+info.append(name,small);
+const btn=document.createElement("button");
+btn.className="danger";
+btn.textContent="Xóa";
+btn.onclick=()=>removePreview(username);
+row.append(info,btn);
+root.append(row);
+});
+}
+</script>
 </body>
 </html>
