@@ -3,181 +3,257 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#7657ee">
 <title>LIVE BOTS</title>
 <style>
-:root{font-family:system-ui,Arial,sans-serif;color:#292642;background:#f7f7ff}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:linear-gradient(145deg,#f2efff,#fff6fb 55%,#effaff)}
-header{padding:26px 18px;color:white;background:linear-gradient(110deg,#7057ed,#a35de8,#ee78a7)}
-.top,main{max-width:1050px;margin:auto}
-h1{margin:0;font-size:28px}
-header p{margin:7px 0 0;opacity:.92}
-main{padding:20px 14px 40px}
-.card{background:white;border:1px solid #eceafd;border-radius:19px;padding:17px;margin-bottom:16px;box-shadow:0 7px 24px #5142a00c}
-h2{font-size:18px;margin:0 0 14px}
-.vip{background:linear-gradient(120deg,#fff,#f6f1ff)}
-input{width:100%;min-width:0;padding:13px;border:1px solid #ddd9f3;border-radius:11px;font-size:15px;outline:none}
-input:focus{border-color:#8065ed}
-button{border:0;border-radius:11px;padding:12px 16px;font-weight:700;font-size:14px;color:white;background:#7657e9;cursor:pointer}
-button.secondary{background:#eeeaff;color:#6048c9}
-button.danger{background:#fff0f2;color:#d34c6b}
-.line{display:flex;gap:9px;flex-wrap:wrap}
-.line input{flex:1}
-.note{font-size:13px;color:#77748b;margin-top:9px}
-.status{font-size:13px;margin-top:10px;color:#6550c7}
-.tag{display:inline-block;background:#f0edff;color:#684bd1;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-.stat{padding:15px;background:white;border-radius:15px;border:1px solid #eceafd}
-.stat b{display:block;font-size:22px;color:#7657e9}
-.stat span{font-size:12px;color:#77748b}
-.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.room{border:1px solid #eceafd;border-radius:15px;padding:14px;background:white}
-.room h3{margin:0 0 9px;font-size:15px}
-.empty{grid-column:1/-1;text-align:center;padding:30px 12px;color:#858197;background:#faf9ff;border-radius:14px}
-.watchrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #f0eff7}
-.watchrow:last-child{border:0}
-.watchrow small{display:block;color:#888;margin-top:4px}
-footer{text-align:center;color:#918da3;font-size:12px;padding:15px}
-.preview{background:#fff7df;border:1px solid #ffe5a1;color:#89621c;border-radius:12px;padding:11px;font-size:12px;margin-bottom:15px}
-[hidden]{display:none!important}
-@media(max-width:600px){.rooms{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:11px}.stat b{font-size:19px}header{padding:21px 16px}}
+body{
+ margin:0;padding:16px;
+ font-family:Arial,sans-serif;
+ color:#30264a;
+ background:linear-gradient(140deg,#fff0f8,#eeeaff,#e8f8ff);
+}
+.container{max-width:650px;margin:auto}
+header{
+ text-align:center;padding:22px 12px;
+ border-radius:24px;
+ background:linear-gradient(120deg,#a855f7,#ec4899,#38bdf8);
+ color:white;margin-bottom:15px;
+ box-shadow:0 8px 25px #a855f733;
+}
+header h1{margin:0;font-size:30px}
+header p{margin:8px 0 0}
+.preview{
+ background:#fff5d9;color:#895b00;
+ padding:12px;border-radius:14px;
+ font-size:13px;margin-bottom:15px;
+}
+.card{
+ background:#ffffffdd;
+ border:1px solid #eee4ff;
+ border-radius:20px;padding:17px;
+ margin-bottom:15px;
+ box-shadow:0 5px 18px #8b5cf61a;
+}
+h2{font-size:17px;margin:0 0 14px}
+input{
+ width:100%;padding:13px;
+ border:1px solid #ddd2f5;
+ border-radius:12px;font-size:15px;
+ outline:none;background:#fff;
+}
+input:focus{border-color:#a855f7}
+button{
+ border:0;border-radius:12px;
+ padding:12px 16px;
+ font-weight:bold;font-size:14px;
+ color:white;background:linear-gradient(100deg,#a855f7,#ec4899);
+ cursor:pointer;
+}
+button:active{opacity:.8}
+button.green{background:linear-gradient(100deg,#10b981,#38bdf8)}
+button.red{background:#fb7185}
+button.full{width:100%;margin-top:10px}
+.keyrow{display:flex;gap:8px}
+.keyrow input{min-width:0;flex:1}
+.keyinfo{
+ background:#f5f0ff;padding:13px;
+ border-radius:13px;margin-top:12px;
+}
+.keyinfo strong{color:#9333ea}
+.stats{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:8px;margin-bottom:14px;
+}
+.stat{
+ text-align:center;padding:12px 5px;
+ border-radius:14px;background:#f5f0ff;
+}
+.stat b{display:block;font-size:22px;color:#9333ea}
+.stat small{font-size:11px;color:#777}
+.live-grid{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:10px;
+}
+.live{
+ border:1px solid #e9d5ff;
+ background:linear-gradient(145deg,#faf5ff,#effaff);
+ padding:13px;border-radius:15px;
+ min-height:82px;
+}
+.live b{display:block;margin-bottom:8px}
+.wait{font-size:12px;color:#999}
+.user{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:8px;padding:11px;
+ background:#f8f5ff;border-radius:12px;
+ margin-top:8px;overflow:hidden;
+}
+.username{font-weight:bold;overflow-wrap:anywhere}
+.empty{
+ text-align:center;padding:18px;
+ color:#999;background:#fafafa;
+ border-radius:12px;font-size:13px;
+}
+.note{font-size:12px;color:#999;line-height:1.5}
+footer{text-align:center;color:#999;font-size:12px;padding:15px}
+@media(max-width:360px){
+ body{padding:10px}
+ .keyrow{flex-direction:column}
+ .keyrow button{width:100%}
+}
 </style>
 </head>
 <body>
-<header><div class="top">
-<h1>🌈 LIVE BOTS</h1>
-<p>Hệ thống theo dõi LIVE và phát hiện rương, túi</p>
-</div></header>
-<main>
-<div class="preview">👁️ CHẾ ĐỘ XEM TRƯỚC — Giao diện chưa kết nối máy chủ. VIP và dữ liệu LIVE chưa hoạt động thật.</div>
+<div class="container">
 
-<section class="card vip">
-<h2>🔐 Kích hoạt VIP</h2>
-<div id="vipOff">
-<div class="line">
-<input id="keyInput" placeholder="Nhập mã VIP..." autocomplete="off">
-<button onclick="activatePreview()">Kích hoạt thử</button>
-</div>
-<p class="note">Đây chỉ là giao diện xem trước, chưa xác thực mã VIP.</p>
-</div>
-<div id="vipOn" hidden>
-<div class="line" style="justify-content:space-between;align-items:center">
-<span class="tag">✓ CHẾ ĐỘ XEM TRƯỚC</span>
-<button class="danger" onclick="detachPreview()">Gỡ</button>
-</div>
-<p class="note">Chưa có kết nối máy chủ VIP.</p>
-</div>
-<div class="status" id="vipMessage"></div>
-</section>
+<header>
+ <h1>🌈 LIVE BOTS</h1>
+ <p>Hệ thống theo dõi LIVE và phát hiện rương, túi</p>
+</header>
 
-<div id="app" hidden>
-<div class="stats">
-<div class="stat"><b>0</b><span>LIVE có dữ liệu</span></div>
-<div class="stat"><b id="watchCount">0</b><span>Đang theo dõi</span></div>
-<div class="stat"><b>0</b><span>Tổng rương</span></div>
+<div class="preview">
+ 👁️ <b>CHẾ ĐỘ XEM TRƯỚC</b><br>
+ Giao diện chưa kết nối máy chủ. KEY VIP và dữ liệu LIVE chưa hoạt động thật.
 </div>
 
+<!-- 1. KEY VIP -->
 <section class="card">
-<div class="line" style="justify-content:space-between;align-items:center">
-<h2>🎁 Danh sách LIVE</h2>
-<button class="secondary" onclick="refreshPreview()">↻ Làm mới</button>
-</div>
-<div class="rooms">
-<div class="empty">🎈 Chưa có LIVE nào được gửi về.<br><small>Đang chờ bộ theo dõi TikTok kết nối.</small></div>
-</div>
-<p class="note">Không tạo dữ liệu LIVE giả.</p>
+ <h2>🔐 1. KÍCH HOẠT KEY VIP</h2>
+ <div class="keyrow">
+  <input id="vipKey" placeholder="Nhập mã KEY VIP..." autocomplete="off">
+  <button onclick="previewKey()">Kích hoạt</button>
+ </div>
+ <div class="keyinfo">
+  <div>Trạng thái: <strong id="keyStatus">Chưa kích hoạt</strong></div>
+  <div style="margin-top:8px">Thời gian KEY: <strong id="keyTime">Chưa xác thực</strong></div>
+  <div class="note" style="margin-top:8px">
+   Bản xem trước không xác thực mã KEY và không tạo thời hạn VIP thật.
+  </div>
+ </div>
 </section>
 
+<!-- 2. 10 LIVE -->
 <section class="card">
-<h2>👀 Danh sách theo dõi TikTok</h2>
-<div class="line">
-<input id="usernameInput" placeholder="Nhập username TikTok">
-<button onclick="addPreview()">+ Thêm</button>
-</div>
-<div class="status" id="watchMessage"></div>
-<div id="watchList"><p class="note">Chưa có tài khoản nào.</p></div>
+ <h2>📡 2. DANH SÁCH 10 LIVE</h2>
+ <div class="stats">
+  <div class="stat"><b id="liveCount">0</b><small>Đang LIVE</small></div>
+  <div class="stat"><b id="watchCount">0</b><small>Theo dõi</small></div>
+  <div class="stat"><b>0</b><small>Rương / Túi</small></div>
+ </div>
+ <div class="live-grid" id="liveGrid"></div>
+ <p class="note">10 ô LIVE sẽ chờ dữ liệu từ máy chủ khi được kết nối.</p>
 </section>
+
+<!-- 3. DANH SÁCH THEO DÕI -->
+<section class="card">
+ <h2>👁️ 3. DANH SÁCH THEO DÕI TIKTOK</h2>
+ <div id="watchList">
+  <div class="empty">Chưa có tài khoản nào được thêm.</div>
+ </div>
+</section>
+
+<!-- 4. TÀI KHOẢN THEO DÕI -->
+<section class="card">
+ <h2>👤 4. TÀI KHOẢN THEO DÕI</h2>
+ <input id="username" placeholder="Nhập username TikTok (không cần @)">
+ <button class="green full" onclick="addUser()">＋ THÊM TÀI KHOẢN</button>
+ <p class="note">Tối đa 20 tài khoản trong bản xem trước. Danh sách chỉ lưu trên trình duyệt hiện tại.</p>
+</section>
+
+<footer>
+ LIVE BOTS · Giao diện dành cho điện thoại<br>
+ Phiên bản xem trước
+</footer>
+
 </div>
-</main>
-<footer>LIVE BOTS · Giao diện dành cho điện thoại</footer>
 
 <script>
-let users=[];
-const $=id=>document.getElementById(id);
+let users = [];
 
-function activatePreview(){
-const key=$("keyInput").value.trim();
-if(!key){$("vipMessage").textContent="Vui lòng nhập nội dung.";return}
-$("vipOff").hidden=true;
-$("vipOn").hidden=false;
-$("app").hidden=false;
-$("vipMessage").textContent="Đã mở chế độ xem trước.";
-renderUsers();
-}
-
-function detachPreview(){
-$("vipOff").hidden=false;
-$("vipOn").hidden=true;
-$("app").hidden=true;
-$("keyInput").value="";
-$("vipMessage").textContent="Đã thoát chế độ xem trước.";
-}
-
-function refreshPreview(){
-$("watchMessage").textContent="Chưa kết nối máy chủ LIVE.";
-}
-
-function addPreview(){
-const input=$("usernameInput");
-const username=input.value.trim().replace(/^@/,"");
-if(!/^[a-zA-Z0-9._]{2,24}$/.test(username)){
-$("watchMessage").textContent="Username không hợp lệ.";return;
-}
-if(users.some(u=>u.toLowerCase()===username.toLowerCase())){
-$("watchMessage").textContent="Tài khoản đã có.";return;
-}
-if(users.length>=20){
-$("watchMessage").textContent="Danh sách tối đa 20 tài khoản.";return;
-}
-users.push(username);
-input.value="";
-$("watchMessage").textContent="Đã thêm vào danh sách xem trước.";
-renderUsers();
-}
-
-function removePreview(username){
-users=users.filter(u=>u!==username);
-renderUsers();
+function renderLives(){
+ const grid=document.getElementById("liveGrid");
+ grid.innerHTML="";
+ for(let i=1;i<=10;i++){
+  const item=document.createElement("div");
+  item.className="live";
+  const name=document.createElement("b");
+  name.textContent="LIVE "+i;
+  const status=document.createElement("span");
+  status.className="wait";
+  status.textContent="○ Đang chờ dữ liệu";
+  item.append(name,status);
+  grid.appendChild(item);
+ }
 }
 
 function renderUsers(){
-$("watchCount").textContent=users.length;
-const root=$("watchList");
-root.replaceChildren();
-if(!users.length){
-const p=document.createElement("p");
-p.className="note";
-p.textContent="Chưa có tài khoản nào.";
-root.append(p);return;
+ const list=document.getElementById("watchList");
+ list.innerHTML="";
+ if(users.length===0){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="Chưa có tài khoản nào được thêm.";
+  list.appendChild(empty);
+ }else{
+  users.forEach((user,index)=>{
+   const row=document.createElement("div");
+   row.className="user";
+   const name=document.createElement("span");
+   name.className="username";
+   name.textContent="@"+user;
+   const del=document.createElement("button");
+   del.className="red";
+   del.textContent="Xóa";
+   del.onclick=()=>removeUser(index);
+   row.append(name,del);
+   list.appendChild(row);
+  });
+ }
+ document.getElementById("watchCount").textContent=users.length;
 }
-users.forEach(username=>{
-const row=document.createElement("div");
-row.className="watchrow";
-const info=document.createElement("div");
-const name=document.createElement("b");
-name.textContent="@"+username;
-const small=document.createElement("small");
-small.textContent="Chưa kết nối bộ theo dõi";
-info.append(name,small);
-const btn=document.createElement("button");
-btn.className="danger";
-btn.textContent="Xóa";
-btn.onclick=()=>removePreview(username);
-row.append(info,btn);
-root.append(row);
+
+function addUser(){
+ const input=document.getElementById("username");
+ const user=input.value.trim().replace(/^@/,"").toLowerCase();
+ if(!/^[a-zA-Z0-9._]{2,24}$/.test(user)){
+  alert("Username TikTok không hợp lệ.");
+  return;
+ }
+ if(users.includes(user)){
+  alert("Tài khoản này đã có trong danh sách.");
+  return;
+ }
+ if(users.length>=20){
+  alert("Danh sách đã đạt tối đa 20 tài khoản.");
+  return;
+ }
+ users.push(user);
+ input.value="";
+ renderUsers();
+}
+
+function removeUser(index){
+ users.splice(index,1);
+ renderUsers();
+}
+
+function previewKey(){
+ const key=document.getElementById("vipKey").value.trim();
+ if(!key){
+  alert("Vui lòng nhập mã KEY.");
+  return;
+ }
+ alert("Đây là bản xem trước. Chưa thể xác thực KEY VIP khi chưa có máy chủ.");
+ document.getElementById("keyStatus").textContent="Chưa xác thực";
+ document.getElementById("keyTime").textContent="Chưa xác thực";
+}
+
+document.getElementById("username").addEventListener("keydown",e=>{
+ if(e.key==="Enter")addUser();
 });
-}
+
+renderLives();
+renderUsers();
 </script>
 </body>
 </html>
