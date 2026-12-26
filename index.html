@@ -14,8 +14,7 @@ body{
 }
 .container{max-width:650px;margin:auto}
 header{
- text-align:center;padding:22px 12px;
- border-radius:22px;
+ text-align:center;padding:22px 12px;border-radius:22px;
  background:linear-gradient(120deg,#685cff,#ec62bd,#ff9b54);
  color:white;box-shadow:0 5px 18px #9995
 }
@@ -23,7 +22,7 @@ header h1{margin:0;font-size:30px}
 header p{margin:8px 0 0;font-size:14px}
 .notice{
  margin:14px 0;padding:12px;border-radius:13px;
- background:#fff4cf;color:#815500;font-size:13px
+ background:#fff4cf;color:#815500;font-size:13px;line-height:1.6
 }
 .card{
  background:#ffffffed;border-radius:18px;padding:16px;
@@ -32,13 +31,13 @@ header p{margin:8px 0 0;font-size:14px}
 h2{font-size:17px;margin:0 0 14px}
 input{
  width:100%;padding:13px;border:1px solid #d8ddeb;
- border-radius:11px;font-size:15px;margin-bottom:9px;
- outline:none
+ border-radius:11px;font-size:15px;margin-bottom:9px;outline:none
 }
 button{
  border:0;border-radius:10px;padding:11px 13px;
  font-weight:bold;cursor:pointer
 }
+button:disabled{opacity:.55;cursor:not-allowed}
 .primary{
  width:100%;background:linear-gradient(100deg,#655cf5,#c44ce1);
  color:white
@@ -66,42 +65,39 @@ button{
  background:linear-gradient(100deg,#6959ed,#d45bd5);
  color:white;border-color:transparent
 }
-.live-grid{
- display:grid;grid-template-columns:repeat(2,1fr);
- gap:8px
-}
+.live-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .live{
  background:#f5f7ff;border:1px dashed #bfc6e8;
- border-radius:12px;padding:12px;font-size:13px
+ border-radius:12px;padding:12px;font-size:13px;
+ overflow-wrap:anywhere
 }
 .live b{display:block;margin-bottom:6px}
 .wait{color:#9299aa;font-size:12px}
-.section-label{
- font-size:13px;font-weight:bold;margin:12px 0 8px
-}
+.section-label{font-size:13px;font-weight:bold;margin:12px 0 8px}
 .user-list{display:grid;gap:8px}
 .user{
- display:flex;justify-content:space-between;
+ display:flex;justify-content:space-between;gap:8px;
  align-items:center;background:#f4f5ff;
  border-radius:11px;padding:10px 12px;font-size:14px
 }
 .user-name{font-weight:bold;overflow-wrap:anywhere}
 .status{
  font-size:11px;font-weight:bold;
- padding:5px 8px;border-radius:20px
+ padding:5px 8px;border-radius:20px;white-space:nowrap
 }
 .online{background:#d9f9e6;color:#087b43}
 .offline{background:#eceef3;color:#626b7a}
 .red{background:#ffe4e7;color:#c22b48;padding:7px 10px}
 .empty{
- color:#9299aa;text-align:center;
- padding:14px;background:#f7f8fc;
- border-radius:10px;font-size:13px
+ color:#9299aa;text-align:center;padding:14px;
+ background:#f7f8fc;border-radius:10px;font-size:13px
 }
-.key-info{font-size:13px;line-height:1.8}
+.key-info{font-size:13px;line-height:1.8;margin-top:10px}
+.live-link{display:inline-block;margin-top:8px;color:#6956df}
 footer{text-align:center;color:#777;font-size:12px;padding:18px}
 </style>
 </head>
+
 <body>
 <div class="container">
 
@@ -110,16 +106,17 @@ footer{text-align:center;color:#777;font-size:12px;padding:18px}
  <p>Hệ thống theo dõi LIVE và phát hiện rương, túi</p>
 </header>
 
-<div class="notice">
- 👁️ <b>CHẾ ĐỘ XEM TRƯỚC</b><br>
- Giao diện chưa kết nối máy chủ. KEY và dữ liệu LIVE chưa hoạt động thật.
+<div class="notice" id="notice">
+ 🔌 Đang kiểm tra kết nối máy chủ...
 </div>
 
 <section class="card">
  <h2>🔐 1. KÍCH HOẠT KEY</h2>
- <input id="vipKey" placeholder="VD: VIP-A7K9-M2PX-8Q4R-Z6TN"
- oninput="formatKey(this)">
- <button class="primary" onclick="previewKey()">Kích hoạt KEY</button>
+ <input id="vipKey" placeholder="Nhập KEY VIP"
+ autocomplete="off">
+ <button class="primary" id="activateBtn" onclick="activateKey()">
+ Kích hoạt KEY
+ </button>
  <div class="key-info">
   Trạng thái: <b id="keyStatus">Chưa xác thực</b><br>
   Thời hạn: <b id="keyTime">--</b>
@@ -135,19 +132,21 @@ footer{text-align:center;color:#777;font-size:12px;padding:18px}
  </div>
 
  <div class="section-label">🎯 BỘ LỌC RƯƠNG / TÚI</div>
- <div class="filter-grid">
-  <button class="filter-btn active">🎁 Rương lớn/nhỏ</button>
-  <button class="filter-btn">🌀 Rương dịch chuyển</button>
-  <button class="filter-btn">🎀 Rương treo</button>
-  <button class="filter-btn">🎉 Rương sự kiện</button>
-  <button class="filter-btn">🛍️ Túi</button>
-  <button class="filter-btn">💎 Rương 20/16</button>
-  <button class="filter-btn">⚡ Rương LIVE FAST</button>
-  <button class="filter-btn">🎊 Rương khuấy động</button>
+ <div class="filter-grid" id="filterGrid">
+  <button class="filter-btn active" data-filter="all">🎁 Rương lớn/nhỏ</button>
+  <button class="filter-btn" data-filter="teleport">🌀 Rương dịch chuyển</button>
+  <button class="filter-btn" data-filter="hanging">🎀 Rương treo</button>
+  <button class="filter-btn" data-filter="event">🎉 Rương sự kiện</button>
+  <button class="filter-btn" data-filter="bag">🛍️ Túi</button>
+  <button class="filter-btn" data-filter="20-16">💎 Rương 20/16</button>
+  <button class="filter-btn" data-filter="fast">⚡ Rương LIVE FAST</button>
+  <button class="filter-btn" data-filter="hype">🎊 Rương khuấy động</button>
  </div>
 
  <div class="section-label">📺 10 Ô LIVE</div>
- <div class="live-grid" id="liveGrid"></div>
+ <div class="live-grid" id="liveGrid">
+  <div class="empty">Chưa có dữ liệu LIVE.</div>
+ </div>
 </section>
 
 <section class="card">
@@ -159,192 +158,383 @@ footer{text-align:center;color:#777;font-size:12px;padding:18px}
  </div>
 
  <div class="section-label">🟢 DANH SÁCH ONLIVE</div>
- <div class="user-list" id="onlineList">
-  <div class="empty">Chưa có tài khoản ONLIVE.</div>
- </div>
+ <div class="user-list" id="onlineList"></div>
 
  <div class="section-label">⚪ DANH SÁCH OFFLIVE</div>
- <div class="user-list" id="offlineList">
-  <div class="empty">Chưa có tài khoản OFFLIVE.</div>
- </div>
+ <div class="user-list" id="offlineList"></div>
 </section>
 
 <section class="card">
  <h2>👤 4. TÀI KHOẢN THEO DÕI</h2>
  <input id="username" placeholder="Nhập username TikTok (không cần @)">
- <button class="primary" onclick="addUser()">＋ THÊM TÀI KHOẢN</button>
+ <button class="primary" id="addBtn" onclick="addUser()">
+ ＋ THÊM TÀI KHOẢN
+ </button>
  <div class="section-label">📋 TÀI KHOẢN ĐÃ THÊM</div>
- <div class="user-list" id="watchList">
-  <div class="empty">Chưa có tài khoản nào.</div>
- </div>
+ <div class="user-list" id="watchList"></div>
 </section>
 
 <footer>LIVE BOTS · Giao diện dành cho điện thoại</footer>
 </div>
 
 <script>
-let users = [];
-let statuses = {};
+const API = "https://live-bots-klej.onrender.com";
 
-function formatKey(input){
- let value=input.value.toUpperCase().replace(/[^A-Z0-9]/g,"");
- if(value.startsWith("VIP")) value=value.slice(3);
- value=value.slice(0,16);
- const groups=value.match(/.{1,4}/g)||[];
- input.value="VIP-"+groups.join("-");
+let apiKey = sessionStorage.getItem("livebots_key") || "";
+let users = [];
+let rooms = [];
+let selectedFilter = "all";
+let loading = false;
+
+const $ = id => document.getElementById(id);
+
+function showNotice(message, error = false) {
+ const box = $("notice");
+ box.textContent = message;
+ box.style.background = error ? "#ffe4e7" : "#e5f8ed";
+ box.style.color = error ? "#a51d38" : "#087b43";
 }
 
-function previewKey(){
- const key=document.getElementById("vipKey").value.trim();
- const pattern=/^VIP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
- if(!pattern.test(key)){
+async function apiRequest(path, options = {}) {
+ const headers = {
+  "Content-Type": "application/json",
+  ...(apiKey ? {"x-api-key": apiKey} : {}),
+  ...(options.headers || {})
+ };
+
+ const response = await fetch(API + path, {
+  ...options,
+  headers
+ });
+
+ const data = await response.json().catch(() => ({}));
+
+ if (!response.ok) {
+  if (response.status === 401 && path !== "/api/key/activate") {
+   apiKey = "";
+   sessionStorage.removeItem("livebots_key");
+   $("keyStatus").textContent = "KEY không hợp lệ";
+  }
+  throw new Error(data.error || "Máy chủ trả về lỗi.");
+ }
+
+ return data;
+}
+
+async function checkServer() {
+ try {
+  const response = await fetch(API + "/api/health");
+  const data = await response.json();
+
+  if (data.ok) {
+   showNotice("🟢 Máy chủ LIVE BOTS đang hoạt động.");
+  } else {
+   showNotice("⚠️ Máy chủ chưa sẵn sàng.", true);
+  }
+ } catch (error) {
+  showNotice("🔴 Không kết nối được máy chủ. Vui lòng thử lại.", true);
+ }
+}
+
+async function activateKey() {
+ const code = $("vipKey").value.trim().toUpperCase();
+
+ if (!/^VIP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
   alert("KEY không đúng định dạng.");
   return;
  }
- alert("Bản xem trước chưa kết nối máy chủ xác thực KEY.");
- document.getElementById("keyStatus").textContent="Chưa xác thực";
- document.getElementById("keyTime").textContent="Chưa xác thực";
-}
 
-// CHI CHO PHEP CHON MOT NUT
-document.querySelectorAll(".filter-btn").forEach(button=>{
- button.addEventListener("click",()=>{
-  document.querySelectorAll(".filter-btn").forEach(btn=>{
-   btn.classList.remove("active");
+ $("activateBtn").disabled = true;
+ $("keyStatus").textContent = "Đang xác thực...";
+
+ try {
+  const response = await fetch(API + "/api/key/activate", {
+   method: "POST",
+   headers: {"Content-Type": "application/json"},
+   body: JSON.stringify({code})
   });
-  button.classList.add("active");
- });
-});
 
-function renderLives(){
- const grid=document.getElementById("liveGrid");
- grid.innerHTML="";
- for(let i=1;i<=10;i++){
-  const item=document.createElement("div");
-  item.className="live";
-  const name=document.createElement("b");
-  name.textContent="LIVE "+i;
-  const status=document.createElement("span");
-  status.className="wait";
-  status.textContent="○ Đang chờ dữ liệu";
-  item.append(name,status);
-  grid.appendChild(item);
+  const data = await response.json();
+
+  if (!response.ok) {
+   throw new Error(data.error || "KEY không hợp lệ.");
+  }
+
+  apiKey = code;
+  sessionStorage.setItem("livebots_key", code);
+
+  $("keyStatus").textContent = "Đã xác thực";
+  $("keyTime").textContent = data.expiresAt
+   ? new Date(data.expiresAt).toLocaleString("vi-VN")
+   : "Không giới hạn";
+
+  showNotice("🟢 Kích hoạt KEY thành công.");
+  await loadData();
+  alert("Kích hoạt KEY thành công!");
+ } catch (error) {
+  apiKey = "";
+  sessionStorage.removeItem("livebots_key");
+  $("keyStatus").textContent = "Thất bại";
+  $("keyTime").textContent = "--";
+  showNotice("⚠️ " + error.message, true);
+  alert(error.message);
+ } finally {
+  $("activateBtn").disabled = false;
  }
 }
 
-function renderUsers(){
- const online=document.getElementById("onlineList");
- const offline=document.getElementById("offlineList");
- const watch=document.getElementById("watchList");
+function emptyBox(parent, message) {
+ const div = document.createElement("div");
+ div.className = "empty";
+ div.textContent = message;
+ parent.appendChild(div);
+}
 
- online.innerHTML="";
- offline.innerHTML="";
- watch.innerHTML="";
+function renderUsers() {
+ const online = $("onlineList");
+ const offline = $("offlineList");
+ const watch = $("watchList");
 
- let onlineUsers=users.filter(u=>statuses[u]==="online");
- let offlineUsers=users.filter(u=>statuses[u]!=="online");
+ online.innerHTML = "";
+ offline.innerHTML = "";
+ watch.innerHTML = "";
 
- function emptyBox(parent,message){
-  const div=document.createElement("div");
-  div.className="empty";
-  div.textContent=message;
-  parent.appendChild(div);
- }
+ const onlineUsers = users.filter(user =>
+  ["LIVE", "ONLIVE"].includes(String(user.status).toUpperCase())
+ );
 
- function addStatusRow(parent,user,isOnline){
-  const row=document.createElement("div");
-  row.className="user";
+ const offlineUsers = users.filter(user =>
+  !["LIVE", "ONLIVE"].includes(String(user.status).toUpperCase())
+ );
 
-  const name=document.createElement("span");
-  name.className="user-name";
-  name.textContent="@"+user;
+ function statusRow(parent, user, isOnline) {
+  const row = document.createElement("div");
+  row.className = "user";
 
-  const badge=document.createElement("span");
-  badge.className="status "+(isOnline?"online":"offline");
-  badge.textContent=isOnline?"● ONLIVE":"○ OFFLIVE";
+  const name = document.createElement("span");
+  name.className = "user-name";
+  name.textContent = "@" + user.username;
 
-  row.append(name,badge);
+  const badge = document.createElement("span");
+  badge.className = "status " + (isOnline ? "online" : "offline");
+  badge.textContent = isOnline ? "● ONLIVE" : "○ OFFLIVE";
+
+  row.append(name, badge);
   parent.appendChild(row);
  }
 
- if(onlineUsers.length===0) emptyBox(online,"Chưa có tài khoản ONLIVE.");
- onlineUsers.forEach(u=>addStatusRow(online,u,true));
+ if (!onlineUsers.length) emptyBox(online, "Chưa có tài khoản ONLIVE.");
+ onlineUsers.forEach(user => statusRow(online, user, true));
 
- if(offlineUsers.length===0) emptyBox(offline,"Chưa có tài khoản OFFLIVE.");
- offlineUsers.forEach(u=>addStatusRow(offline,u,false));
+ if (!offlineUsers.length) emptyBox(offline, "Chưa có tài khoản OFFLIVE.");
+ offlineUsers.forEach(user => statusRow(offline, user, false));
 
- if(users.length===0){
-  emptyBox(watch,"Chưa có tài khoản nào được thêm.");
- }else{
-  users.forEach((user,index)=>{
-   const row=document.createElement("div");
-   row.className="user";
+ if (!users.length) {
+  emptyBox(watch, "Chưa có tài khoản nào.");
+ } else {
+  users.forEach(user => {
+   const row = document.createElement("div");
+   row.className = "user";
 
-   const left=document.createElement("span");
-   left.className="user-name";
-   left.textContent="@"+user;
+   const name = document.createElement("span");
+   name.className = "user-name";
+   name.textContent = "@" + user.username;
 
-   const del=document.createElement("button");
-   del.className="red";
-   del.textContent="Xóa";
-   del.onclick=()=>removeUser(index);
+   const del = document.createElement("button");
+   del.className = "red";
+   del.textContent = "Xóa";
+   del.onclick = () => removeUser(user.id);
 
-   row.append(left,del);
+   row.append(name, del);
    watch.appendChild(row);
   });
  }
 
- document.getElementById("watchCount").textContent=users.length;
- document.getElementById("onlineCount").textContent=onlineUsers.length;
- document.getElementById("offlineCount").textContent=offlineUsers.length;
- document.getElementById("totalCount").textContent=users.length;
- document.getElementById("liveCount").textContent=onlineUsers.length;
+ $("watchCount").textContent = users.length;
+ $("onlineCount").textContent = onlineUsers.length;
+ $("offlineCount").textContent = offlineUsers.length;
+ $("totalCount").textContent = users.length;
 }
 
-function addUser(){
- const input=document.getElementById("username");
- const user=input.value.trim().replace(/^@/,"").toLowerCase();
+function matchesFilter(room) {
+ if (selectedFilter === "all") return true;
 
- if(!/^[a-zA-Z0-9._]{2,24}$/.test(user)){
+ const type = String(room.chestType || "").toLowerCase();
+
+ const keywords = {
+  teleport: ["teleport", "dịch chuyển"],
+  hanging: ["hanging", "treo"],
+  event: ["event", "sự kiện"],
+  bag: ["bag", "túi"],
+  "20-16": ["20", "16"],
+  fast: ["fast", "live fast"],
+  hype: ["hype", "khuấy động"]
+ };
+
+ return (keywords[selectedFilter] || []).some(word => type.includes(word));
+}
+
+function renderLives() {
+ const grid = $("liveGrid");
+ grid.innerHTML = "";
+
+ const filtered = rooms.filter(matchesFilter).slice(0, 10);
+
+ if (!filtered.length) {
+  emptyBox(grid, "Chưa có dữ liệu phù hợp với bộ lọc này.");
+ }
+
+ filtered.forEach(room => {
+  const item = document.createElement("div");
+  item.className = "live";
+
+  const name = document.createElement("b");
+  name.textContent = "@" + room.username;
+
+  const type = document.createElement("div");
+  type.textContent = "Loại rương/túi: " + (room.chestType || "Chưa rõ");
+
+  const count = document.createElement("div");
+  count.textContent = "Số lượng: " + (room.chestCount || 0);
+
+  const status = document.createElement("span");
+  status.className = "wait";
+  status.textContent = "● LIVE";
+
+  const link = document.createElement("a");
+  link.className = "live-link";
+  link.href = "https://www.tiktok.com/@" +
+   encodeURIComponent(room.username) + "/live";
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Mở TikTok LIVE";
+
+  item.append(name, type, count, status, link);
+  grid.appendChild(item);
+ });
+
+ $("liveCount").textContent = rooms.length;
+ $("eventCount").textContent = rooms.length;
+}
+
+async function loadData() {
+ if (!apiKey || loading) return;
+
+ loading = true;
+
+ try {
+  const [watchData, roomData] = await Promise.all([
+   apiRequest("/api/watch"),
+   apiRequest("/api/rooms")
+  ]);
+
+  users = Array.isArray(watchData.users) ? watchData.users : [];
+  rooms = Array.isArray(roomData.rooms) ? roomData.rooms : [];
+
+  renderUsers();
+  renderLives();
+
+  if (roomData.keyExpiresAt) {
+   $("keyTime").textContent =
+    new Date(roomData.keyExpiresAt).toLocaleString("vi-VN");
+  }
+
+  showNotice("🟢 Đã kết nối máy chủ. Dữ liệu được cập nhật.");
+ } catch (error) {
+  showNotice("⚠️ " + error.message, true);
+ } finally {
+  loading = false;
+ }
+}
+
+async function addUser() {
+ const input = $("username");
+ const username = input.value.trim().replace(/^@/, "").toLowerCase();
+
+ if (!apiKey) {
+  alert("Bạn cần kích hoạt KEY trước.");
+  return;
+ }
+
+ if (!/^[a-zA-Z0-9._]{2,24}$/.test(username)) {
   alert("Username TikTok không hợp lệ.");
   return;
  }
- if(users.includes(user)){
-  alert("Tài khoản này đã có trong danh sách.");
-  return;
- }
- if(users.length>=20){
+
+ if (users.length >= 20) {
   alert("Danh sách tối đa 20 tài khoản.");
   return;
  }
 
- users.push(user);
- statuses[user]="offline";
- input.value="";
- renderUsers();
+ $("addBtn").disabled = true;
+
+ try {
+  await apiRequest("/api/watch", {
+   method: "POST",
+   body: JSON.stringify({username})
+  });
+
+  input.value = "";
+  await loadData();
+  alert("Đã thêm @" + username);
+ } catch (error) {
+  alert(error.message);
+ } finally {
+  $("addBtn").disabled = false;
+ }
 }
 
-function removeUser(index){
- const user=users[index];
- users.splice(index,1);
- delete statuses[user];
- renderUsers();
+async function removeUser(id) {
+ if (!apiKey) return;
+
+ if (!confirm("Bạn có chắc muốn xóa tài khoản này?")) return;
+
+ try {
+  await apiRequest("/api/watch/" + encodeURIComponent(id), {
+   method: "DELETE"
+  });
+
+  await loadData();
+  alert("Đã xóa tài khoản.");
+ } catch (error) {
+  alert(error.message);
+ }
 }
 
-// DEMO: doi trang thai tai khoan de kiem tra giao dien.
-// Khi co may chu TikTok, thay bang du lieu trang thai that.
-function setDemoStatus(username,status){
- if(!users.includes(username)) return;
- statuses[username]=status==="online"?"online":"offline";
- renderUsers();
-}
-
-document.getElementById("username").addEventListener("keydown",e=>{
- if(e.key==="Enter") addUser();
+$("username").addEventListener("keydown", event => {
+ if (event.key === "Enter") addUser();
 });
 
-renderLives();
-renderUsers();
+$("filterGrid").querySelectorAll(".filter-btn").forEach(button => {
+ button.addEventListener("click", () => {
+  $("filterGrid").querySelectorAll(".filter-btn").forEach(btn =>
+   btn.classList.remove("active")
+  );
+
+  button.classList.add("active");
+  selectedFilter = button.dataset.filter;
+  renderLives();
+ });
+});
+
+$("vipKey").addEventListener("keydown", event => {
+ if (event.key === "Enter") activateKey();
+});
+
+function initialize() {
+ checkServer();
+
+ if (apiKey) {
+  $("vipKey").value = apiKey;
+  $("keyStatus").textContent = "Đang kiểm tra...";
+  loadData();
+ }
+}
+
+initialize();
+setInterval(() => {
+ if (apiKey) loadData();
+}, 15000);
 </script>
 </body>
 </html>
