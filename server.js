@@ -18,7 +18,20 @@ const ADMIN_SESSION_TTL = 30 * 60 * 1000;
 const adminSessions = new Map();
 const DAY = 24 * 60 * 60 * 1000;
 const UNUSED_KEY_LIFETIME = 30 * DAY;
+// ==============================
+// SO SÁNH SECRET AN TOÀN
+// ==============================
 
+function timingSafeEqual(a, b) {
+  const valueA = Buffer.from(String(a));
+  const valueB = Buffer.from(String(b));
+
+  if (valueA.length !== valueB.length) {
+    return false;
+  }
+
+  return crypto.timingSafeEqual(valueA, valueB);
+}
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
@@ -127,7 +140,7 @@ function requireAdmin(req, res, next) {
 // ==============================
 
 app.post("/internal/admin/login", (req, res) => {
-  const supplied = String(req.body.secret || "");
+    const supplied = String((req.body && req.body.secret) || "");
 
   if (
     !ADMIN_SECRET ||
