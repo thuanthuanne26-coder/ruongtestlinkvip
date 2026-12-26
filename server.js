@@ -14,7 +14,8 @@ const DATA_FILE = path.join(DATA_DIR, "store.json");
 
 const ADMIN_SECRET = process.env.ADMIN_SECRET || "";
 const INGEST_SECRET = process.env.INGEST_SECRET || "";
-
+const ADMIN_SESSION_TTL = 30 * 60 * 1000;
+const adminSessions = new Map();
 const DAY = 24 * 60 * 60 * 1000;
 const UNUSED_KEY_LIFETIME = 30 * DAY;
 
@@ -77,16 +78,56 @@ function saveStore() {
 // BẢO MẬT
 // ==============================
 
-function timingSafeEqual(a, b) {
-  const x = Buffer.from(String(a));
-  const y = Buffer.from(String(b));
+function getAdminSession(req) {
+  const auth = String(req.headers.authorization || "");
+  const match = auth.match(/^Bearer (.+)$/i);
 
-  return x.length === y.length &&
-    crypto.timingSafeEqual(x, y);
+  if (!match) return null;
+
+  const token = match[1];
+  const session = adminSessions.get(token);
+
+  if (!session) return null;
+
+  if (Date.now() >= session.expiresAt) {
+    adminSessions.delete(token);
+    return null;
+  }
+
+  return token;
 }
 
 function requireAdmin(req, res, next) {
+  // Hỗ trợ phiên đăng nhập Admin
+  if (getAdminSession(req)) {
+    return next();
+  }
+
+  // Giữ tương thích với cách xác thực Termux cũ
   const supplied = req.headers["x-admin-secret"] || "";
+
+  if (
+    ADMIN_SECRET &&
+    timingSafeEqual(supplied, ADMIN_SECRET)
+  ) {
+    return next();
+  }
+
+  return res.status(401).json({
+    ok: false,
+    error: "Không có quyền quản trị"
+  });
+}
+
+// ==============================
+// KIỂM TRA KEY HẾT HẠN
+// ==============================
+// ==============================
+// ĐĂNG NHẬP ADMIN
+// ==============================
+
+app.post("/internal/admin/login", (req, res) => {
+  const supplied = String(req.body.secret || "");
 
   if (
     !ADMIN_SECRET ||
@@ -94,17 +135,38 @@ function requireAdmin(req, res, next) {
   ) {
     return res.status(401).json({
       ok: false,
-      error: "Không có quyền quản trị"
+      error: "Mật khẩu Admin không chính xác"
     });
   }
 
-  next();
-}
+  const token = crypto.randomBytes(32).toString("hex");
+  const expiresAt = Date.now() + ADMIN_SESSION_TTL;
+
+  adminSessions.set(token, { expiresAt });
+
+  res.json({
+    ok: true,
+    token,
+    expiresAt
+  });
+});
 
 // ==============================
-// KIỂM TRA KEY HẾT HẠN
+// ĐĂNG XUẤT ADMIN
 // ==============================
 
+app.post("/internal/admin/logout", (req, res) => {
+  const token = getAdminSession(req);
+
+  if (token) {
+    adminSessions.delete(token);
+  }
+
+  res.json({
+    ok: true,
+    message: "Đã đăng xuất"
+  });
+});
 function cleanExpiredKeys() {
   const now = Date.now();
   const before = store.keys.length;
