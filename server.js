@@ -15,6 +15,9 @@ const DATA_FILE = path.join(DATA_DIR, "store.json");
 const ADMIN_SECRET = process.env.ADMIN_SECRET || "";
 const INGEST_SECRET = process.env.INGEST_SECRET || "";
 
+const DAY = 24 * 60 * 60 * 1000;
+const UNUSED_KEY_LIFETIME = 30 * DAY;
+
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
@@ -22,7 +25,18 @@ if (!fs.existsSync(DATA_DIR)) {
 function loadStore() {
   try {
     if (fs.existsSync(DATA_FILE)) {
-      return JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+      const data = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+
+      return {
+        keys: Array.isArray(data.keys) ? data.keys : [],
+        watchList: Array.isArray(data.watchList) ? data.watchList : [],
+        rooms: Array.isArray(data.rooms) ? data.rooms : [],
+        stats: data.stats || {
+          totalChest: 0,
+          waiting: 0,
+          speedPerMin: 0
+        }
+      };
     }
   } catch (error) {
     console.error("Lỗi đọc dữ liệu:", error.message);
@@ -32,44 +46,89 @@ function loadStore() {
     keys: [],
     watchList: [],
     rooms: [],
-    stats: { totalChest: 0, waiting: 0, speedPerMin: 0 }
+    stats: {
+      totalChest: 0,
+      waiting: 0,
+      speedPerMin: 0
+    }
   };
 }
 
 let store = loadStore();
 
 function saveStore() {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(store, null, 2));
+  const tempFile = DATA_FILE + ".tmp";
+
+  fs.writeFileSync(tempFile, JSON.stringify(store, null, 2));
+  fs.renameSync(tempFile, DATA_FILE);
 }
 
 function timingSafeEqual(a, b) {
   const x = Buffer.from(String(a));
   const y = Buffer.from(String(b));
-  return x.length === y.length && crypto.timingSafeEqual(x, y);
+
+  return x.length === y.length &&
+    crypto.timingSafeEqual(x, y);
 }
 
 function requireAdmin(req, res, next) {
   const supplied = req.headers["x-admin-secret"] || "";
 
   if (!ADMIN_SECRET || !timingSafeEqual(supplied, ADMIN_SECRET)) {
-    return res.status(401).json({ ok: false, error: "Không có quyền quản trị" });
+    return res.status(401).json({
+      ok: false,
+      error: "Không có quyền quản trị"
+    });
   }
 
   next();
 }
 
+function cleanExpiredKeys() {
+  const now = Date.now();
+  const before = store.keys.length;
+
+  store.keys = store.keys.filter(key => {
+    // KEY đã kích hoạt: giữ đến khi hết hạn sử dụng.
+    if (key.used === true || key.lastActivatedAt || key.activatedAt) {
+      return Boolean(key.expiresAt) && now < key.expiresAt;
+    }
+
+    // KEY chưa kích hoạt: chỉ có 30 ngày để sử dụng.
+    const deadline = key.activationDeadlineAt ||
+      ((key.createdAt || now) + UNUSED_KEY_LIFETIME);
+
+    return now < deadline;
+  });
+
+  if (store.keys.length !== before) {
+    saveStore();
+  }
+}
+
 function requireValidKey(req, res, next) {
-  const code = String(req.headers["x-api-key"] || req.query.key || "")
-    .trim().toUpperCase();
+  cleanExpiredKeys();
+
+  const code = String(
+    req.headers["x-api-key"] || req.query.key || ""
+  ).trim().toUpperCase();
 
   const key = store.keys.find(item =>
     item.code === code &&
     item.active &&
-    (!item.expiresAt || Date.now() < item.expiresAt)
+    (
+      item.used === true ||
+      Boolean(item.lastActivatedAt)
+    ) &&
+    item.expiresAt &&
+    Date.now() < item.expiresAt
   );
 
   if (!key) {
-    return res.status(401).json({ ok: false, error: "KEY không hợp lệ hoặc đã hết hạn" });
+    return res.status(401).json({
+      ok: false,
+      error: "KEY không hợp lệ hoặc đã hết hạn"
+    });
   }
 
   req.vipKey = key;
@@ -77,37 +136,98 @@ function requireValidKey(req, res, next) {
 }
 
 function generateKeyCode() {
-  const part = () => crypto.randomBytes(2).toString("hex").toUpperCase();
+  const part = () =>
+    crypto.randomBytes(2).toString("hex").toUpperCase();
+
   return `VIP-${part()}-${part()}-${part()}-${part()}`;
 }
 
+// Tạo mã KEY không trùng.
+function createUniqueKeyCode() {
+  let code;
+
+  do {
+    code = generateKeyCode();
+  } while (store.keys.some(key => key.code === code));
+
+  return code;
+}
+
+// HEALTH
 app.get("/api/health", (req, res) => {
-  res.json({ ok: true, service: "LIVE BOTS", time: new Date().toISOString() });
+  res.json({
+    ok: true,
+    service: "LIVE BOTS",
+    time: new Date().toISOString()
+  });
 });
 
+// KÍCH HOẠT KEY - CHỈ MỘT LẦN
 app.post("/api/key/activate", (req, res) => {
-  const code = String(req.body.code || "").trim().toUpperCase();
+  cleanExpiredKeys();
 
-  const key = store.keys.find(item =>
-    item.code === code &&
-    item.active &&
-    (!item.expiresAt || Date.now() < item.expiresAt)
-  );
+  const code = String(req.body.code || "")
+    .trim()
+    .toUpperCase();
 
-  if (!key) {
-    return res.status(400).json({ ok: false, error: "KEY không hợp lệ" });
+  const key = store.keys.find(item => item.code === code);
+
+  if (!key || !key.active) {
+    return res.status(400).json({
+      ok: false,
+      error: "KEY không hợp lệ"
+    });
   }
 
-  key.lastActivatedAt = Date.now();
+  // KEY đã được sử dụng thì không thể kích hoạt lại.
+  if (key.used === true || key.lastActivatedAt || key.activatedAt) {
+    return res.status(400).json({
+      ok: false,
+      error: "KEY đã được sử dụng"
+    });
+  }
+
+  // Kiểm tra hạn 30 ngày kể từ lúc tạo.
+  const deadline = key.activationDeadlineAt ||
+    ((key.createdAt || Date.now()) + UNUSED_KEY_LIFETIME);
+
+  if (Date.now() >= deadline) {
+    cleanExpiredKeys();
+
+    return res.status(400).json({
+      ok: false,
+      error: "KEY đã quá hạn kích hoạt"
+    });
+  }
+
+  const durationMs = Number(key.durationMs);
+
+  if (![60 * 60 * 1000, DAY].includes(durationMs)) {
+    return res.status(400).json({
+      ok: false,
+      error: "Loại KEY không hợp lệ"
+    });
+  }
+
+  const now = Date.now();
+
+  key.used = true;
+  key.activatedAt = now;
+  key.lastActivatedAt = now;
+  key.expiresAt = now + durationMs;
+
   saveStore();
 
   res.json({
     ok: true,
     message: "Kích hoạt thành công",
+    type: key.type,
+    activatedAt: key.activatedAt,
     expiresAt: key.expiresAt
   });
 });
 
+// DANH SÁCH PHÒNG LIVE
 app.get("/api/rooms", requireValidKey, (req, res) => {
   const rooms = store.rooms
     .filter(room => room.status === "LIVE")
@@ -121,10 +241,15 @@ app.get("/api/rooms", requireValidKey, (req, res) => {
   });
 });
 
+// DANH SÁCH THEO DÕI
 app.get("/api/watch", requireValidKey, (req, res) => {
-  res.json({ ok: true, users: store.watchList });
+  res.json({
+    ok: true,
+    users: store.watchList
+  });
 });
 
+// THÊM TÀI KHOẢN
 app.post("/api/watch", requireValidKey, (req, res) => {
   const username = String(req.body.username || "")
     .trim()
@@ -132,15 +257,24 @@ app.post("/api/watch", requireValidKey, (req, res) => {
     .toLowerCase();
 
   if (!/^[a-zA-Z0-9._]{2,24}$/.test(username)) {
-    return res.status(400).json({ ok: false, error: "Tên TikTok không hợp lệ" });
+    return res.status(400).json({
+      ok: false,
+      error: "Tên TikTok không hợp lệ"
+    });
   }
 
   if (store.watchList.some(item => item.username === username)) {
-    return res.status(409).json({ ok: false, error: "Tài khoản đã có trong danh sách" });
+    return res.status(409).json({
+      ok: false,
+      error: "Tài khoản đã có trong danh sách"
+    });
   }
 
   if (store.watchList.length >= 20) {
-    return res.status(400).json({ ok: false, error: "Tối đa 20 tài khoản" });
+    return res.status(400).json({
+      ok: false,
+      error: "Tối đa 20 tài khoản"
+    });
   }
 
   const user = {
@@ -156,32 +290,48 @@ app.post("/api/watch", requireValidKey, (req, res) => {
   res.json({ ok: true, user });
 });
 
+// XÓA TÀI KHOẢN
 app.delete("/api/watch/:id", requireValidKey, (req, res) => {
   const before = store.watchList.length;
-  store.watchList = store.watchList.filter(item => item.id !== req.params.id);
+
+  store.watchList = store.watchList.filter(
+    item => item.id !== req.params.id
+  );
 
   if (before === store.watchList.length) {
-    return res.status(404).json({ ok: false, error: "Không tìm thấy tài khoản" });
+    return res.status(404).json({
+      ok: false,
+      error: "Không tìm thấy tài khoản"
+    });
   }
 
   saveStore();
   res.json({ ok: true });
 });
 
+// NHẬN DỮ LIỆU LIVE TỪ WORKER
 app.post("/api/rooms/ingest", (req, res) => {
   const supplied = req.headers["x-ingest-secret"] || "";
 
   if (!INGEST_SECRET || !timingSafeEqual(supplied, INGEST_SECRET)) {
-    return res.status(401).json({ ok: false, error: "Không có quyền gửi dữ liệu" });
+    return res.status(401).json({
+      ok: false,
+      error: "Không có quyền gửi dữ liệu"
+    });
   }
 
   const room = req.body;
 
   if (!room || typeof room !== "object" || !room.username) {
-    return res.status(400).json({ ok: false, error: "Dữ liệu không hợp lệ" });
+    return res.status(400).json({
+      ok: false,
+      error: "Dữ liệu không hợp lệ"
+    });
   }
 
-  const username = String(room.username).replace(/^@/, "").toLowerCase();
+  const username = String(room.username)
+    .replace(/^@/, "")
+    .toLowerCase();
 
   const item = {
     id: crypto.randomUUID(),
@@ -197,30 +347,78 @@ app.post("/api/rooms/ingest", (req, res) => {
   store.stats.totalChest += item.chestCount;
 
   saveStore();
+
   res.json({ ok: true, room: item });
 });
 
+// TẠO KEY VIP - CHỈ 1 GIỜ HOẶC 1 NGÀY
 app.post("/internal/keys/create", requireAdmin, (req, res) => {
-  const days = Math.max(1, Math.min(365, Number(req.body.days || 30)));
+  cleanExpiredKeys();
+
+  const type = String(req.body.type || "")
+    .trim()
+    .toLowerCase();
+
+  const durations = {
+    "1h": {
+      label: "1 giờ",
+      durationMs: 60 * 60 * 1000
+    },
+    "1d": {
+      label: "1 ngày",
+      durationMs: DAY
+    }
+  };
+
+  const selected = durations[type];
+
+  if (!selected) {
+    return res.status(400).json({
+      ok: false,
+      error: "Chỉ hỗ trợ KEY 1h hoặc 1d",
+      allowedTypes: ["1h", "1d"]
+    });
+  }
+
+  const now = Date.now();
 
   const key = {
-    code: generateKeyCode(),
+    code: createUniqueKeyCode(),
+    type,
+    typeLabel: selected.label,
+    durationMs: selected.durationMs,
     active: true,
-    createdAt: Date.now(),
-    expiresAt: Date.now() + days * 86400000
+    used: false,
+    createdAt: now,
+    activationDeadlineAt: now + UNUSED_KEY_LIFETIME,
+    activatedAt: null,
+    expiresAt: null
   };
 
   store.keys.push(key);
   saveStore();
 
-  res.json({ ok: true, key });
+  res.json({
+    ok: true,
+    message: "Tạo KEY thành công",
+    key
+  });
 });
 
+// XEM DANH SÁCH KEY
 app.get("/internal/keys", requireAdmin, (req, res) => {
-  res.json({ ok: true, keys: store.keys });
+  cleanExpiredKeys();
+
+  res.json({
+    ok: true,
+    keys: store.keys
+  });
 });
 
+// THỐNG KÊ QUẢN TRỊ
 app.get("/internal/lookup", requireAdmin, (req, res) => {
+  cleanExpiredKeys();
+
   res.json({
     ok: true,
     keys: store.keys.length,
@@ -229,6 +427,20 @@ app.get("/internal/lookup", requireAdmin, (req, res) => {
   });
 });
 
+// TỰ ĐỘNG KIỂM TRA KEY MỖI PHÚT
+const cleanupTimer = setInterval(() => {
+  try {
+    cleanExpiredKeys();
+  } catch (error) {
+    console.error("Lỗi dọn KEY:", error.message);
+  }
+}, 60 * 1000);
+
+if (cleanupTimer.unref) {
+  cleanupTimer.unref();
+}
+
+// TRANG GỐC
 app.get("/", (req, res) => {
   res.send("LIVE BOTS backend is running.");
 });
