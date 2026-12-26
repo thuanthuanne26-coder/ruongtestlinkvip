@@ -7,88 +7,108 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;padding:16px;font-family:Arial,sans-serif;
+ margin:0;padding:14px;font-family:Arial,sans-serif;
  color:#30264a;
  background:linear-gradient(140deg,#fff0f8,#eeeaff,#e8f8ff)
 }
 .container{max-width:650px;margin:auto}
 header{
- text-align:center;padding:23px 12px;border-radius:24px;
+ text-align:center;padding:22px 12px;border-radius:22px;
  background:linear-gradient(120deg,#a855f7,#ec4899,#38bdf8);
- color:white;margin-bottom:15px;
+ color:white;margin-bottom:14px;
  box-shadow:0 8px 25px #a855f733
 }
-header h1{margin:0;font-size:30px}
-header p{margin:8px 0 0;font-size:14px}
+header h1{margin:0;font-size:29px}
+header p{margin:8px 0 0;font-size:13px}
 .preview{
- background:#fff5d9;color:#895b00;padding:12px;
- border-radius:14px;font-size:13px;margin-bottom:15px;
+ background:#fff5d9;color:#895b00;padding:11px;
+ border-radius:13px;font-size:12px;margin-bottom:14px;
  line-height:1.5
 }
 .card{
  background:#ffffffed;border:1px solid #eee4ff;
- border-radius:20px;padding:17px;margin-bottom:15px;
+ border-radius:18px;padding:15px;margin-bottom:14px;
  box-shadow:0 5px 18px #8b5cf61a
 }
-h2{font-size:17px;margin:0 0 14px}
+h2{font-size:16px;margin:0 0 13px}
 input{
- width:100%;padding:13px;border:1px solid #ddd2f5;
- border-radius:12px;font-size:14px;outline:none;background:white;
+ width:100%;padding:12px;border:1px solid #ddd2f5;
+ border-radius:11px;font-size:14px;outline:none;background:white;
  min-width:0
 }
 input:focus{border-color:#a855f7}
 button{
- border:0;border-radius:12px;padding:12px 15px;
- font-weight:bold;font-size:14px;color:white;
+ border:0;border-radius:10px;padding:11px 13px;
+ font-weight:bold;font-size:13px;color:white;
  background:linear-gradient(100deg,#a855f7,#ec4899);
  cursor:pointer
 }
 button.green{background:linear-gradient(100deg,#10b981,#38bdf8)}
 button.red{background:#fb7185}
-button.full{width:100%;margin-top:10px}
-.keyrow{display:flex;gap:8px}
+button.full{width:100%;margin-top:9px}
+.keyrow{display:flex;gap:7px}
 .keyrow input{flex:1}
 .keyinfo{
- background:#f5f0ff;padding:13px;
- border-radius:13px;margin-top:12px;line-height:1.7
+ background:#f5f0ff;padding:12px;
+ border-radius:12px;margin-top:11px;line-height:1.8;
+ font-size:13px
 }
 .keyinfo strong{color:#9333ea}
-.note{font-size:12px;color:#999;line-height:1.5}
+.note{font-size:11px;color:#999;line-height:1.5}
 .stats{
  display:grid;grid-template-columns:repeat(3,1fr);
- gap:8px;margin-bottom:14px
+ gap:7px;margin-bottom:12px
 }
 .stat{
- text-align:center;padding:12px 5px;
- border-radius:14px;background:#f5f0ff
+ text-align:center;padding:10px 4px;
+ border-radius:12px;background:#f5f0ff
 }
-.stat b{display:block;font-size:22px;color:#9333ea}
-.stat small{font-size:11px;color:#777}
+.stat b{display:block;font-size:20px;color:#9333ea}
+.stat small{font-size:10px;color:#777}
+.filter-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:7px;margin-bottom:13px
+}
+.filter-btn{
+ width:100%;min-width:0;
+ padding:8px 5px;border-radius:9px;
+ font-size:11px;font-weight:600;
+ color:#514568;background:#f3e8ff;
+ border:1px solid transparent;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.filter-btn.active{
+ border-color:#a855f7;
+ background:#ead5ff;
+ color:#7625bd;
+ box-shadow:0 2px 7px #a855f722
+}
 .live-grid{
- display:grid;grid-template-columns:repeat(2,1fr);gap:10px
+ display:grid;grid-template-columns:repeat(2,1fr);gap:8px
 }
 .live{
  border:1px solid #e9d5ff;
  background:linear-gradient(145deg,#faf5ff,#effaff);
- padding:13px;border-radius:15px;min-height:82px
+ padding:11px;border-radius:13px;min-height:72px
 }
-.live b{display:block;margin-bottom:8px}
-.wait{font-size:12px;color:#999}
+.live b{display:block;margin-bottom:7px;font-size:13px}
+.wait{font-size:11px;color:#999}
 .empty{
- text-align:center;padding:18px;color:#999;
- background:#fafafa;border-radius:12px;font-size:13px
+ text-align:center;padding:17px;color:#999;
+ background:#fafafa;border-radius:11px;font-size:12px
 }
 .user{
  display:flex;align-items:center;justify-content:space-between;
- gap:8px;padding:11px;background:#f8f5ff;
- border-radius:12px;margin-top:8px
+ gap:8px;padding:10px;background:#f8f5ff;
+ border-radius:11px;margin-top:7px
 }
-.username{font-weight:bold;overflow-wrap:anywhere}
-footer{text-align:center;color:#999;font-size:12px;padding:15px}
+.username{font-weight:bold;font-size:13px;overflow-wrap:anywhere}
+footer{text-align:center;color:#999;font-size:11px;padding:14px}
 @media(max-width:380px){
- body{padding:10px}
+ body{padding:9px}
  .keyrow{flex-direction:column}
  .keyrow button{width:100%}
+ .filter-btn{font-size:10px;padding:8px 3px}
 }
 </style>
 </head>
@@ -105,10 +125,9 @@ footer{text-align:center;color:#999;font-size:12px;padding:15px}
  Giao diện chưa kết nối máy chủ. KEY và dữ liệu LIVE chưa hoạt động thật.
 </div>
 
-<!-- 1. KICH HOAT KEY -->
+<!-- 1. KEY -->
 <section class="card">
  <h2>🔐 1. KÍCH HOẠT KEY</h2>
-
  <div class="keyrow">
   <input
    id="vipKey"
@@ -124,27 +143,57 @@ footer{text-align:center;color:#999;font-size:12px;padding:15px}
   <div>Trạng thái: <strong id="keyStatus">Chưa kích hoạt</strong></div>
   <div>Thời gian KEY: <strong id="keyTime">Chưa xác thực</strong></div>
   <div class="note">
-   KEY sẽ được xác thực và hiển thị thời hạn khi kết nối máy chủ.
+   Thời hạn KEY sẽ hiển thị sau khi kết nối máy chủ xác thực.
   </div>
  </div>
 </section>
 
-<!-- 2. DANH SACH 10 LIVE -->
+<!-- 2. LIVE -->
 <section class="card">
  <h2>📡 2. DANH SÁCH 10 LIVE</h2>
 
  <div class="stats">
-  <div class="stat"><b id="liveCount">0</b><small>Đang LIVE</small></div>
-  <div class="stat"><b id="watchCount">0</b><small>Theo dõi</small></div>
-  <div class="stat"><b>0</b><small>Rương / Túi</small></div>
+  <div class="stat">
+   <b id="liveCount">0</b>
+   <small>Đang LIVE</small>
+  </div>
+  <div class="stat">
+   <b id="watchCount">0</b>
+   <small>Theo dõi</small>
+  </div>
+  <div class="stat">
+   <b id="chestCount">0</b>
+   <small>Rương / Túi</small>
+  </div>
+ </div>
+
+ <!-- 6 NUT LOC -->
+ <div class="filter-grid" id="filterGrid">
+  <button class="filter-btn active" data-type="large">
+   🎁 Rương lớn/nhỏ
+  </button>
+  <button class="filter-btn active" data-type="teleport">
+   🌀 Rương dịch chuyển
+  </button>
+  <button class="filter-btn active" data-type="hanging">
+   🎀 Rương treo
+  </button>
+  <button class="filter-btn active" data-type="event">
+   🎉 Rương sự kiện
+  </button>
+  <button class="filter-btn active" data-type="bag">
+   🛍️ Túi
+  </button>
+  <button class="filter-btn active" data-type="20-16">
+   💎 Rương 20/16
+  </button>
  </div>
 
  <div class="live-grid" id="liveGrid"></div>
-
  <p class="note">10 ô LIVE đang chờ dữ liệu từ máy chủ.</p>
 </section>
 
-<!-- 3. DANH SACH THEO DOI TIKTOK -->
+<!-- 3. DANH SACH THEO DOI -->
 <section class="card">
  <h2>👁️ 3. DANH SÁCH THEO DÕI TIKTOK</h2>
  <div id="watchList">
@@ -152,7 +201,7 @@ footer{text-align:center;color:#999;font-size:12px;padding:15px}
  </div>
 </section>
 
-<!-- 4. TAI KHOAN THEO DOI -->
+<!-- 4. THEM TAI KHOAN -->
 <section class="card">
  <h2>👤 4. TÀI KHOẢN THEO DÕI</h2>
 
@@ -175,29 +224,26 @@ footer{text-align:center;color:#999;font-size:12px;padding:15px}
  LIVE BOTS · Giao diện dành cho điện thoại<br>
  Phiên bản xem trước
 </footer>
-
 </div>
 
 <script>
 let users=[];
 
-// ĐỊNH DẠNG KEY
+// DINH DANG KEY
 function formatKey(input){
  let value=input.value.toUpperCase().replace(/[^A-Z0-9]/g,"");
 
- // Bỏ tiền tố VIP nếu người dùng nhập vào
  if(value.startsWith("VIP")){
   value=value.slice(3);
  }
 
  value=value.slice(0,16);
-
  const groups=value.match(/.{1,4}/g)||[];
 
  input.value="VIP-"+groups.join("-");
 }
 
-// KIỂM TRA ĐỊNH DẠNG KEY
+// KIEM TRA KEY
 function previewKey(){
  const key=document.getElementById("vipKey").value.trim();
 
@@ -208,13 +254,13 @@ function previewKey(){
   return;
  }
 
- alert("Đây là bản xem trước. Chưa kết nối máy chủ xác thực KEY.");
+ alert("Bản xem trước chưa kết nối máy chủ xác thực KEY.");
 
  document.getElementById("keyStatus").textContent="Chưa xác thực";
  document.getElementById("keyTime").textContent="Chưa xác thực";
 }
 
-// HIỂN THỊ 10 Ô LIVE
+// TAO 10 O LIVE
 function renderLives(){
  const grid=document.getElementById("liveGrid");
  grid.innerHTML="";
@@ -235,7 +281,14 @@ function renderLives(){
  }
 }
 
-// HIỂN THỊ DANH SÁCH USER
+// BAT TAT 6 NUT
+document.querySelectorAll(".filter-btn").forEach(button=>{
+ button.addEventListener("click",()=>{
+  button.classList.toggle("active");
+ });
+});
+
+// HIEN THI DANH SACH USER
 function renderUsers(){
  const list=document.getElementById("watchList");
  list.innerHTML="";
@@ -298,8 +351,8 @@ function removeUser(index){
  renderUsers();
 }
 
-// ENTER DE THEM USER
-document.getElementById("username").addEventListener("keydown",function(e){
+// ENTER DE THEM
+document.getElementById("username").addEventListener("keydown",e=>{
  if(e.key==="Enter")addUser();
 });
 
