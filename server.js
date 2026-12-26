@@ -14,10 +14,17 @@ const DATA_FILE = path.join(DATA_DIR, "store.json");
 
 const ADMIN_SECRET = process.env.ADMIN_SECRET || "";
 const INGEST_SECRET = process.env.INGEST_SECRET || "";
+
 const ADMIN_SESSION_TTL = 30 * 60 * 1000;
-const adminSessions = new Map();
+const UNUSED_KEY_LIFETIME = 30 * 24 * 60 * 60 * 1000;
 const DAY = 24 * 60 * 60 * 1000;
-const UNUSED_KEY_LIFETIME = 30 * DAY;
+
+const adminSessions = new Map();
+
+if (!fs.existsSync(DATA_DIR)) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+
 // ==============================
 // SO SÁNH SECRET AN TOÀN
 // ==============================
@@ -32,12 +39,9 @@ function timingSafeEqual(a, b) {
 
   return crypto.timingSafeEqual(valueA, valueB);
 }
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-}
 
 // ==============================
-// LƯU VÀ ĐỌC DỮ LIỆU
+// DỮ LIỆU
 // ==============================
 
 function loadStore() {
@@ -49,12 +53,14 @@ function loadStore() {
 
       return {
         keys: Array.isArray(data.keys) ? data.keys : [],
-        watchList: Array.isArray(data.watchList) ? data.watchList : [],
-        rooms: Array.isArray(data.rooms) ? data.rooms : [],
-        stats: data.stats || {
-          totalChest: 0,
-          waiting: 0,
-          speedPerMin: 0
+        watchList: Array.isArray(data.watchList)
+          ? data.watchList : [],
+        rooms: Array.isArray(data.rooms)
+          ? data.rooms : [],
+        stats: {
+          totalChest: Number(data.stats?.totalChest || 0),
+          waiting: Number(data.stats?.waiting || 0),
+          speedPerMin: Number(data.stats?.speedPerMin || 0)
         }
       };
     }
@@ -88,7 +94,22 @@ function saveStore() {
 }
 
 // ==============================
-// BẢO MẬT
+// KIỂM TRA USERNAME
+// ==============================
+
+function cleanUsername(value) {
+  return String(value || "")
+    .trim()
+    .replace(/^@/, "")
+    .toLowerCase();
+}
+
+function validUsername(username) {
+  return /^[a-zA-Z0-9._]{2,24}$/.test(username);
+}
+
+// ==============================
+// ADMIN SESSION
 // ==============================
 
 function getAdminSession(req) {
@@ -111,12 +132,10 @@ function getAdminSession(req) {
 }
 
 function requireAdmin(req, res, next) {
-  // Hỗ trợ phiên đăng nhập Admin
   if (getAdminSession(req)) {
     return next();
   }
 
-  // Giữ tương thích với cách xác thực Termux cũ
   const supplied = req.headers["x-admin-secret"] || "";
 
   if (
@@ -133,59 +152,38 @@ function requireAdmin(req, res, next) {
 }
 
 // ==============================
-// KIỂM TRA KEY HẾT HẠN
-// ==============================
-// ==============================
-// ĐĂNG NHẬP ADMIN
+// WORKER AUTHENTICATION
 // ==============================
 
-app.post("/internal/admin/login", (req, res) => {
-    const supplied = String((req.body && req.body.secret) || "");
-
-  if (
-    !ADMIN_SECRET ||
-    !timingSafeEqual(supplied, ADMIN_SECRET)
-  ) {
-    return res.status(401).json({
+function requireWorker(req, res, next) {
+  if (!INGEST_SECRET) {
+    return res.status(503).json({
       ok: false,
-      error: "Mật khẩu Admin không chính xác"
+      error: "INGEST_SECRET chưa được cấu hình"
     });
   }
 
-  const token = crypto.randomBytes(32).toString("hex");
-  const expiresAt = Date.now() + ADMIN_SESSION_TTL;
+  const supplied = req.headers["x-ingest-secret"] || "";
 
-  adminSessions.set(token, { expiresAt });
-
-  res.json({
-    ok: true,
-    token,
-    expiresAt
-  });
-});
-
-// ==============================
-// ĐĂNG XUẤT ADMIN
-// ==============================
-
-app.post("/internal/admin/logout", (req, res) => {
-  const token = getAdminSession(req);
-
-  if (token) {
-    adminSessions.delete(token);
+  if (!timingSafeEqual(supplied, INGEST_SECRET)) {
+    return res.status(401).json({
+      ok: false,
+      error: "Worker không có quyền truy cập"
+    });
   }
 
-  res.json({
-    ok: true,
-    message: "Đã đăng xuất"
-  });
-});
+  next();
+}
+
+// ==============================
+// KIỂM TRA KEY HẾT HẠN
+// ==============================
+
 function cleanExpiredKeys() {
   const now = Date.now();
   const before = store.keys.length;
 
   store.keys = store.keys.filter(key => {
-    // KEY đã kích hoạt
     if (
       key.used === true ||
       key.lastActivatedAt ||
@@ -195,7 +193,6 @@ function cleanExpiredKeys() {
         now < key.expiresAt;
     }
 
-    // KEY chưa kích hoạt: tối đa 30 ngày
     const deadline = key.activationDeadlineAt ||
       ((key.createdAt || now) + UNUSED_KEY_LIFETIME);
 
@@ -208,7 +205,7 @@ function cleanExpiredKeys() {
 }
 
 // ==============================
-// KIỂM TRA VIP
+// KIỂM TRA KEY VIP
 // ==============================
 
 function requireValidKey(req, res, next) {
@@ -241,7 +238,7 @@ function requireValidKey(req, res, next) {
 }
 
 // ==============================
-// TẠO MÃ KEY
+// TẠO KEY
 // ==============================
 
 function generateKeyCode() {
@@ -256,9 +253,7 @@ function createUniqueKeyCode() {
 
   do {
     code = generateKeyCode();
-  } while (
-    store.keys.some(key => key.code === code)
-  );
+  } while (store.keys.some(key => key.code === code));
 
   return code;
 }
@@ -276,15 +271,63 @@ app.get("/api/health", (req, res) => {
 });
 
 // ==============================
-// KÍCH HOẠT KEY - CHỈ MỘT LẦN
+// ADMIN LOGIN
+// ==============================
+
+app.post("/internal/admin/login", (req, res) => {
+  const supplied = String(
+    (req.body && req.body.secret) || ""
+  );
+
+  if (
+    !ADMIN_SECRET ||
+    !timingSafeEqual(supplied, ADMIN_SECRET)
+  ) {
+    return res.status(401).json({
+      ok: false,
+      error: "Mật khẩu Admin không chính xác"
+    });
+  }
+
+  const token = crypto.randomBytes(32).toString("hex");
+  const expiresAt = Date.now() + ADMIN_SESSION_TTL;
+
+  adminSessions.set(token, { expiresAt });
+
+  res.json({
+    ok: true,
+    token,
+    expiresAt
+  });
+});
+
+// ==============================
+// ADMIN LOGOUT
+// ==============================
+
+app.post("/internal/admin/logout", (req, res) => {
+  const token = getAdminSession(req);
+
+  if (token) {
+    adminSessions.delete(token);
+  }
+
+  res.json({
+    ok: true,
+    message: "Đã đăng xuất"
+  });
+});
+
+// ==============================
+// KÍCH HOẠT KEY
 // ==============================
 
 app.post("/api/key/activate", (req, res) => {
   cleanExpiredKeys();
 
-  const code = String(req.body.code || "")
-    .trim()
-    .toUpperCase();
+  const code = String(
+    (req.body && req.body.code) || ""
+  ).trim().toUpperCase();
 
   const key = store.keys.find(
     item => item.code === code
@@ -322,9 +365,7 @@ app.post("/api/key/activate", (req, res) => {
 
   const durationMs = Number(key.durationMs);
 
-  if (
-    ![60 * 60 * 1000, DAY].includes(durationMs)
-  ) {
+  if (![60 * 60 * 1000, DAY].includes(durationMs)) {
     return res.status(400).json({
       ok: false,
       error: "Loại KEY không hợp lệ"
@@ -382,23 +423,20 @@ app.get("/api/watch", requireValidKey, (req, res) => {
 // ==============================
 
 app.post("/api/watch", requireValidKey, (req, res) => {
-  const username = String(req.body.username || "")
-    .trim()
-    .replace(/^@/, "")
-    .toLowerCase();
+  const username = cleanUsername(
+    req.body && req.body.username
+  );
 
-  if (!/^[a-zA-Z0-9._]{2,24}$/.test(username)) {
+  if (!validUsername(username)) {
     return res.status(400).json({
       ok: false,
       error: "Tên TikTok không hợp lệ"
     });
   }
 
-  if (
-    store.watchList.some(
-      item => item.username === username
-    )
-  ) {
+  if (store.watchList.some(
+    item => item.username === username
+  )) {
     return res.status(409).json({
       ok: false,
       error: "Tài khoản đã có trong danh sách"
@@ -454,28 +492,35 @@ app.delete("/api/watch/:id", requireValidKey, (req, res) => {
 });
 
 // ==============================
-// NHẬN DỮ LIỆU LIVE TỪ WORKER
+// WORKER LẤY DANH SÁCH THEO DÕI
 // ==============================
 
-app.post("/api/rooms/ingest", (req, res) => {
-  const supplied = req.headers["x-ingest-secret"] || "";
+app.get("/internal/worker/watchlist", requireWorker, (req, res) => {
+  res.json({
+    ok: true,
+    users: store.watchList.map(user => ({
+      id: user.id,
+      username: user.username
+    }))
+  });
+});
+
+// ==============================
+// WORKER CẬP NHẬT LIVE / OFFLIVE
+// ==============================
+
+app.post("/internal/worker/status", requireWorker, (req, res) => {
+  const username = cleanUsername(
+    req.body && req.body.username
+  );
+
+  const status = String(
+    (req.body && req.body.status) || ""
+  ).toUpperCase();
 
   if (
-    !INGEST_SECRET ||
-    !timingSafeEqual(supplied, INGEST_SECRET)
-  ) {
-    return res.status(401).json({
-      ok: false,
-      error: "Không có quyền gửi dữ liệu"
-    });
-  }
-
-  const room = req.body;
-
-  if (
-    !room ||
-    typeof room !== "object" ||
-    !room.username
+    !validUsername(username) ||
+    !["LIVE", "OFFLIVE"].includes(status)
   ) {
     return res.status(400).json({
       ok: false,
@@ -483,23 +528,144 @@ app.post("/api/rooms/ingest", (req, res) => {
     });
   }
 
-  const username = String(room.username)
-    .replace(/^@/, "")
-    .toLowerCase();
+  const user = store.watchList.find(
+    item => item.username === username
+  );
 
-  const item = {
-    id: crypto.randomUUID(),
+  if (!user) {
+    return res.status(404).json({
+      ok: false,
+      error: "Không tìm thấy tài khoản"
+    });
+  }
+
+  const now = Date.now();
+
+  user.status = status;
+  user.updatedAt = now;
+  user.lastCheck = now;
+
+  if (typeof req.body.hasChest === "boolean") {
+    user.hasChest = req.body.hasChest;
+  }
+
+  if (req.body.chestType !== undefined) {
+    user.chestType = String(req.body.chestType).slice(0, 40);
+  }
+
+  if (status === "OFFLIVE") {
+    store.rooms.forEach(room => {
+      if (room.username === username) {
+        room.status = "OFFLIVE";
+        room.updatedAt = now;
+      }
+    });
+  }
+
+  saveStore();
+
+  res.json({
+    ok: true,
+    user
+  });
+});
+
+// ==============================
+// WORKER NHẬN DỮ LIỆU RƯƠNG / TÚI
+// ==============================
+
+app.post("/api/rooms/ingest", requireWorker, (req, res) => {
+  const room = req.body || {};
+  const username = cleanUsername(room.username);
+
+  if (!validUsername(username)) {
+    return res.status(400).json({
+      ok: false,
+      error: "Username không hợp lệ"
+    });
+  }
+
+  const chestCount = Number(room.chestCount || 0);
+
+  if (
+    !Number.isSafeInteger(chestCount) ||
+    chestCount < 0 ||
+    chestCount > 1000000
+  ) {
+    return res.status(400).json({
+      ok: false,
+      error: "Số lượng rương không hợp lệ"
+    });
+  }
+
+  const now = Date.now();
+
+  let item = store.rooms.find(
+    r => r.username === username
+  );
+
+  const previousCount = item
+    ? Number(item.chestCount || 0)
+    : 0;
+
+  const fields = {
     username,
     status: "LIVE",
-    chestType: String(room.chestType || "unknown"),
-    chestCount: Number(room.chestCount || 0),
-    updatedAt: Date.now()
+    chestType: String(room.chestType || "unknown").slice(0, 40),
+    chestCount,
+    updatedAt: now
   };
 
-  store.rooms.unshift(item);
+  if (
+    room.bagLevel !== undefined &&
+    Number.isInteger(Number(room.bagLevel)) &&
+    Number(room.bagLevel) >= 0 &&
+    Number(room.bagLevel) <= 10
+  ) {
+    fields.bagLevel = Number(room.bagLevel);
+  }
+
+  if (room.ratio !== undefined) {
+    fields.ratio = String(room.ratio).slice(0, 40);
+  }
+
+  if (room.box !== undefined) {
+    fields.box = String(room.box).slice(0, 40);
+  }
+
+  if (room.openedAtRemain !== undefined) {
+    fields.openedAtRemain =
+      String(room.openedAtRemain).slice(0, 40);
+  }
+
+  if (item) {
+    Object.assign(item, fields);
+  } else {
+    item = {
+      id: crypto.randomUUID(),
+      ...fields
+    };
+
+    store.rooms.unshift(item);
+  }
+
   store.rooms = store.rooms.slice(0, 100);
 
-  store.stats.totalChest += item.chestCount;
+  store.stats.totalChest =
+    Number(store.stats.totalChest || 0) +
+    Math.max(0, chestCount - previousCount);
+
+  const user = store.watchList.find(
+    u => u.username === username
+  );
+
+  if (user) {
+    user.status = "LIVE";
+    user.hasChest = true;
+    user.chestType = fields.chestType;
+    user.lastCheck = now;
+    user.updatedAt = now;
+  }
 
   saveStore();
 
@@ -510,15 +676,15 @@ app.post("/api/rooms/ingest", (req, res) => {
 });
 
 // ==============================
-// TẠO KEY VIP - 1 GIỜ / 1 NGÀY
+// TẠO KEY VIP
 // ==============================
 
 app.post("/internal/keys/create", requireAdmin, (req, res) => {
   cleanExpiredKeys();
 
-  const type = String(req.body.type || "")
-    .trim()
-    .toLowerCase();
+  const type = String(
+    (req.body && req.body.type) || ""
+  ).trim().toLowerCase();
 
   const durations = {
     "1h": {
@@ -624,7 +790,7 @@ app.get("/internal/lookup", requireAdmin, (req, res) => {
 });
 
 // ==============================
-// TỰ ĐỘNG KIỂM TRA KEY MỖI PHÚT
+// TỰ ĐỘNG DỌN KEY MỖI PHÚT
 // ==============================
 
 const cleanupTimer = setInterval(() => {
@@ -648,13 +814,24 @@ app.get("/", (req, res) => {
 });
 
 // ==============================
-// KHỞI ĐỘNG SERVER
+// XỬ LÝ LỖI
+// ==============================
+
+app.use((err, req, res, next) => {
+  console.error("SERVER ERROR:", err.message);
+
+  res.status(500).json({
+    ok: false,
+    error: "Lỗi máy chủ"
+  });
+});
+
+// ==============================
+// KHỞI ĐỘNG
 // ==============================
 
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(
-    `LIVE BOTS đang chạy tại cổng ${PORT}`
-  );
+  console.log(`LIVE BOTS đang chạy tại cổng ${PORT}`);
 });
