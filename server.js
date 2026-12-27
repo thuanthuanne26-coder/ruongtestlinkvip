@@ -443,10 +443,10 @@ app.post("/api/watch", requireValidKey, (req, res) => {
     });
   }
 
-  if (store.watchList.length >= 20) {
+  if (store.watchList.length >= 40) {
     return res.status(400).json({
       ok: false,
-      error: "Tối đa 20 tài khoản"
+      error: "Tối đa 40 tài khoản"
     });
   }
 
