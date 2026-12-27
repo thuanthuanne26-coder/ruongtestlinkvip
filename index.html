@@ -95,6 +95,24 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .key-info{font-size:13px;line-height:1.8;margin-top:10px}
 .live-link{display:inline-block;margin-top:8px;color:#6956df}
 footer{text-align:center;color:#777;font-size:12px;padding:18px}
+
+.live{background:linear-gradient(135deg,#ffffff,#f3f4ff);border:1px solid #d9dcff;border-radius:18px;padding:14px;box-shadow:0 4px 14px rgba(100,90,220,.12)}
+.live-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.countdown{min-width:62px;padding:8px 6px;border-radius:14px;background:linear-gradient(135deg,#ffdede,#ffecec);color:#d82323;text-align:center;font-weight:900;line-height:1.15}
+.countdown small{display:block;font-size:10px;color:#b53b3b;font-weight:700}
+.countdown.hot{background:linear-gradient(135deg,#ff4f4f,#ff7b7b);color:#fff}
+.live-name{font-size:15px;font-weight:800;color:#29264a}
+.live-tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tag{font-size:11px;font-weight:800;padding:4px 8px;border-radius:10px}
+.tag-ruong{background:#e5f6ff;color:#1674c8}
+.tag-tui{background:#e7f8ed;color:#0a8f52}
+.tag-portal{background:#f1e7ff;color:#6f3dd6}
+.tag-xu{background:#fff2d8;color:#b87400}
+.live-meta{font-size:12px;color:#555;line-height:1.6;margin:6px 0}
+.ratio{display:inline-block;background:#eef0ff;color:#4a3dbe;padding:3px 8px;border-radius:9px;font-weight:700;font-size:11px}
+.live-btn{display:block;width:100%;margin-top:10px;text-align:center;padding:10px;border-radius:12px;font-weight:800;color:#fff;background:linear-gradient(100deg,#5964f5,#c44ce1);text-decoration:none}
+.live-btn.locked{background:linear-gradient(100deg,#aeb1c3,#8d91ad);color:#fff;pointer-events:none;opacity:.85}
+
 </style>
 </head>
 
@@ -386,47 +404,111 @@ function matchesFilter(room) {
  return (keywords[selectedFilter] || []).some(word => type.includes(word));
 }
 
+function maskUsername(name) {
+ if (!name) return "@*****";
+ const n = String(name);
+ if (n.length <= 4) return "@" + n[0] + "***";
+ return "@" + n.slice(0, 2) + "**…" + n.slice(-1);
+}
+
+function categoryOf(room) {
+ const t = String(room.chestType || "").toLowerCase();
+ if (t.includes("like")) return null;
+ if (t.includes("goody") || t.includes("bag") || t.includes("túi")) return {label:"TÚI", cls:"tag-tui", word:"bag"};
+ if (t.includes("portal") || t.includes("dịch chuyển")) return {label:"PORTAL", cls:"tag-portal", word:"teleport"};
+ if (t.includes("khuấy động")) return {label:"KHUẤY ĐỘNG", cls:"tag-xu", word:"hype"};
+ if (t.includes("sự kiện") || t.includes("treasure")) return {label:"SỰ KIỆN", cls:"tag-ruong", word:"event"};
+ return {label:"RƯƠNG", cls:"tag-ruong", word:"chest"};
+}
+
+function fmt(sec) {
+ const s = Math.max(0, Math.floor(sec));
+ return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+
+function remainText(room) {
+ if (typeof room.remainSec === "number") {
+  if (room.remainSec > 0) return fmt(room.remainSec);
+  if (typeof room.plusSec === "number" && room.plusSec > 0) return "+" + fmt(room.plusSec);
+  return "00:00";
+ }
+ if (room.openedAtRemain) return String(room.openedAtRemain);
+ if (room.expiresAt) {
+  return fmt((room.expiresAt - Date.now()) / 1000);
+ }
+ return "00:00";
+}
+
 function renderLives() {
  const grid = $("liveGrid");
  grid.innerHTML = "";
-
- const filtered = rooms.filter(matchesFilter).slice(0, 10);
+ const filtered = rooms
+  .filter(r => String(r.chestType || "").toLowerCase() !== "like")
+  .filter(matchesFilter)
+  .slice(0, 10);
 
  if (!filtered.length) {
   emptyBox(grid, "Chưa có dữ liệu phù hợp với bộ lọc này.");
  }
 
+ const locked = !apiKey;
+
  filtered.forEach(room => {
   const item = document.createElement("div");
   item.className = "live";
 
-  const name = document.createElement("b");
-  name.textContent = "@" + room.username;
+  const top = document.createElement("div");
+  top.className = "live-top";
 
-  const type = document.createElement("div");
-  type.textContent = "Loại rương/túi: " + (room.chestType || "Chưa rõ");
+  const cd = document.createElement("div");
+  const txt = remainText(room);
+  const isPlus = txt.startsWith("+");
+  cd.className = "countdown" + (isPlus ? " hot" : "");
+  cd.innerHTML = "<b>" + txt + "</b><small>" + (isPlus ? "GIỮ CHỖ" : "NỔ NGAY") + "</small>";
 
-  const count = document.createElement("div");
-  count.textContent = "Số lượng: " + (room.chestCount || 0);
+  const name = document.createElement("div");
+  name.className = "live-name";
+  name.textContent = maskUsername(room.username);
 
-  const status = document.createElement("span");
-  status.className = "wait";
-  status.textContent = "● LIVE";
+  top.append(cd, name);
 
-  const link = document.createElement("a");
-  link.className = "live-link";
-  link.href = "https://www.tiktok.com/@" +
-   encodeURIComponent(room.username) + "/live";
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = "Mở TikTok LIVE";
+  const cat = categoryOf(room);
+  const tags = document.createElement("div");
+  tags.className = "live-tags";
 
-  item.append(name, type, count, status, link);
+  if (cat) {
+   const t = document.createElement("span");
+   t.className = "tag " + cat.cls;
+   t.textContent = cat.label;
+   tags.appendChild(t);
+  }
+
+  const xu = document.createElement("span");
+  xu.className = "tag tag-xu";
+  xu.textContent = "💰 " + (room.chestCount || 0) + " Xu";
+  tags.appendChild(xu);
+
+  const meta = document.createElement("div");
+  meta.className = "live-meta";
+  const box = room.box ? room.box : ((room.boxCurrent || 0) + "/" + (room.boxMax || 0));
+  const ratio = room.ratio ? ("Ratio " + room.ratio) : "";
+  meta.innerHTML = "🧺 " + box + " " + (ratio ? " · <span class='ratio'>" + ratio + "</span>" : "");
+
+  const btn = document.createElement("a");
+  btn.className = "live-btn" + (locked ? " locked" : "");
+  btn.textContent = locked ? "🔒 Kích hoạt KEY để mở" : "Mở LIVE";
+  if (!locked) {
+   btn.href = "https://www.tiktok.com/@" + encodeURIComponent(room.username) + "/live";
+   btn.target = "_blank";
+   btn.rel = "noopener noreferrer";
+  }
+
+  item.append(top, tags, meta, btn);
   grid.appendChild(item);
  });
 
- $("liveCount").textContent = rooms.length;
- $("eventCount").textContent = rooms.length;
+ $("liveCount").textContent = filtered.length;
+ $("eventCount").textContent = rooms.filter(r => String(r.chestType || "").toLowerCase() !== "like").length;
 }
 
 async function loadData() {
