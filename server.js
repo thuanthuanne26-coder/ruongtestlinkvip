@@ -659,6 +659,7 @@ app.post("/api/rooms/ingest", requireWorker, (req, res) => {
     username,
     status: "LIVE",
     chestType: String(room.chestType || "unknown").slice(0, 40),
+    category: String(room.category || "").slice(0, 20),
     chestCount,
     updatedAt: now,
     expiresAt: now + (Number(room.remainSec) > 0 ? Number(room.remainSec) * 1000 : 90000)
