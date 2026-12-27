@@ -492,6 +492,17 @@ app.delete("/api/watch/:id", requireValidKey, (req, res) => {
 });
 
 // ==============================
+// XOÁ ROOM (dọn rác)
+// ==============================
+
+app.post("/internal/rooms/clear", requireWorker, (req, res) => {
+  const before = store.rooms.length;
+  store.rooms = [];
+  saveStore();
+  res.json({ ok: true, cleared: before });
+});
+
+// ==============================
 // WORKER LẤY DANH SÁCH THEO DÕI
 // ==============================
 
