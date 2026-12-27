@@ -805,6 +805,51 @@ if (cleanupTimer.unref) {
   cleanupTimer.unref();
 }
 
+
+// ==============================
+// LẤY KEY MIỄN PHÍ (60s/lần theo IP)
+// ==============================
+
+const claimCooldown = new Map();
+
+app.post("/api/key/claim", (req, res) => {
+  cleanExpiredKeys();
+  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "local")
+    .split(",")[0].trim();
+  const now = Date.now();
+  const last = claimCooldown.get(ip) || 0;
+  const remain = 60000 - (now - last);
+  if (remain > 0) {
+    return res.status(429).json({
+      ok: false,
+      error: "Vui lòng chờ thêm " + Math.ceil(remain / 1000) + "s",
+      remainMs: remain
+    });
+  }
+  claimCooldown.set(ip, now);
+  const dayMs = 24 * 60 * 60 * 1000;
+  const key = {
+    code: createUniqueKeyCode(),
+    type: "1h",
+    typeLabel: "1 giờ",
+    durationMs: 60 * 60 * 1000,
+    active: true,
+    used: false,
+    createdAt: now,
+    activationDeadlineAt: now + dayMs,
+    activatedAt: null,
+    expiresAt: null
+  };
+  store.keys.push(key);
+  saveStore();
+  res.json({
+    ok: true,
+    message: "Lấy KEY thành công",
+    key,
+    hsdText: "1 ngày"
+  });
+});
+
 // ==============================
 // TRANG GỐC
 // ==============================
