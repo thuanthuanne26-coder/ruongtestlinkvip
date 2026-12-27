@@ -178,10 +178,10 @@ footer{text-align:center;color:#777;font-size:12px;padding:18px}
 <section class="card" id="claimCard">
  <h2>🎁 LẤY KEY MIỄN PHÍ</h2>
  <div class="key-info">
-  Hệ thống tự động tạo KEY VIP 1 giờ sau 60 giây.
+  Nhấn nút bên dưới, chờ 60 giây để nhận KEY VIP 1 giờ.
  </div>
- <button class="primary" id="claimBtn" disabled>
-  ⏳ Đang chuẩn bị KEY...
+ <button class="primary" id="claimBtn" onclick="startClaimCountdown()">
+  🎁 LẤY KEY
  </button>
  <div class="key-info" id="claimResult" style="margin-top:8px"></div>
 </section>
@@ -590,7 +590,6 @@ async function finishClaim() {
 
 function initialize() {
  checkServer();
- startClaimCountdown();
 
  if (apiKey) {
   $("vipKey").value = apiKey;
