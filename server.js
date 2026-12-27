@@ -394,9 +394,45 @@ app.post("/api/key/activate", (req, res) => {
 // DANH SÁCH PHÒNG LIVE
 // ==============================
 
+
+function isHangingChest(type) {
+  const t = String(type || "").toLowerCase();
+  return t.includes("hanging") || t.includes("treo");
+}
+function isBag(type) {
+  const t = String(type || "").toLowerCase();
+  return t.includes("bag") || t.includes("túi") || t.includes("goody");
+}
+function isJunkGift(type) {
+  const t = String(type || "").toLowerCase();
+  return t.includes("like") || t.includes("heart") || t.includes("wizard") ||
+         t.includes("snowy") || t.includes("ピンク") || t.includes("popular voice");
+}
+
 app.get("/api/rooms", requireValidKey, (req, res) => {
+  const now = Date.now();
   const rooms = store.rooms
     .filter(room => room.status === "LIVE")
+    .filter(room => !isJunkGift(room.chestType))
+    .filter(room => {
+      const exp = room.expiresAt || (room.updatedAt || now) + 90000;
+      if (exp > now) return true;
+      if (isHangingChest(room.chestType)) {
+        const grace = room.graceUntil || exp + 60000;
+        return grace > now;
+      }
+      return false;
+    })
+    .map(room => {
+      const exp = room.expiresAt || (room.updatedAt || now) + 90000;
+      let remain = Math.max(0, Math.floor((exp - now) / 1000));
+      let plus = 0;
+      if (remain === 0 && isHangingChest(room.chestType)) {
+        const grace = room.graceUntil || exp + 60000;
+        plus = Math.max(0, Math.floor((grace - now) / 1000));
+      }
+      return Object.assign({}, room, { remainSec: remain, plusSec: plus });
+    })
     .slice(0, 10);
 
   res.json({
@@ -624,8 +660,12 @@ app.post("/api/rooms/ingest", requireWorker, (req, res) => {
     status: "LIVE",
     chestType: String(room.chestType || "unknown").slice(0, 40),
     chestCount,
-    updatedAt: now
+    updatedAt: now,
+    expiresAt: now + (Number(room.remainSec) > 0 ? Number(room.remainSec) * 1000 : 90000)
   };
+  if (isHangingChest(fields.chestType)) {
+    fields.graceUntil = fields.expiresAt + 60000;
+  }
 
   if (
     room.bagLevel !== undefined &&
