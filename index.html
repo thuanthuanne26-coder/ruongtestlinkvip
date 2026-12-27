@@ -178,10 +178,10 @@ footer{text-align:center;color:#777;font-size:12px;padding:18px}
 <section class="card" id="claimCard">
  <h2>🎁 LẤY KEY MIỄN PHÍ</h2>
  <div class="key-info">
-  Nhấn nút bên dưới, chờ 60 giây để nhận KEY VIP 1 giờ.
+  Hệ thống tự động tạo KEY VIP 1 giờ sau 60 giây.
  </div>
- <button class="primary" id="claimBtn" onclick="claimKey()">
-  🎁 LẤY KEY
+ <button class="primary" id="claimBtn" disabled>
+  ⏳ Đang chuẩn bị KEY...
  </button>
  <div class="key-info" id="claimResult" style="margin-top:8px"></div>
 </section>
@@ -535,19 +535,22 @@ $("vipKey").addEventListener("keydown", event => {
 
 
 let claimTimer = null;
+let claimBusy = false;
 
-function claimKey() {
+function startClaimCountdown() {
  const btn = $("claimBtn");
  const out = $("claimResult");
- if (claimTimer) return;
-
+ if (claimBusy) return;
+ claimBusy = true;
  let remain = 60;
  btn.disabled = true;
- out.textContent = "⏳ Đang tạo KEY... " + remain + "s";
+ btn.textContent = "⏳ " + remain + "s";
+ out.textContent = "Đang chuẩn bị KEY... " + remain + "s";
 
  claimTimer = setInterval(() => {
   remain--;
-  out.textContent = "⏳ Đang tạo KEY... " + remain + "s";
+  btn.textContent = "⏳ " + remain + "s";
+  out.textContent = "Đang chuẩn bị KEY... " + remain + "s";
   if (remain <= 0) {
    clearInterval(claimTimer);
    claimTimer = null;
@@ -565,6 +568,8 @@ async function finishClaim() {
   if (!res.ok || !data.ok) {
    out.textContent = "⚠️ " + (data.error || "Lỗi tạo KEY");
    btn.disabled = false;
+   btn.textContent = "🎁 LẤY KEY";
+   claimBusy = false;
    return;
   }
   const key = data.key.code;
@@ -572,14 +577,20 @@ async function finishClaim() {
   out.innerHTML = "✅ KEY của bạn: <b>" + key + "</b><br>HSD kích hoạt: <b>" + hsd + "</b>";
   $("vipKey").value = key;
   btn.disabled = false;
+  btn.textContent = "🔄 LẤY KEY MỚI";
+  btn.onclick = startClaimCountdown;
+  claimBusy = false;
  } catch (err) {
   out.textContent = "⚠️ Lỗi: " + err.message;
   btn.disabled = false;
+  btn.textContent = "🎁 LẤY KEY";
+  claimBusy = false;
  }
 }
 
 function initialize() {
  checkServer();
+ startClaimCountdown();
 
  if (apiKey) {
   $("vipKey").value = apiKey;
