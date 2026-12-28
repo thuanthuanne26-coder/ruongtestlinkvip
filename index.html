@@ -407,7 +407,7 @@ function matchesFilter(room) {
 function maskUser(name) { return "*******"; }
 
 function maskUsername(name) {
- return "*******";
+ return "@*******";
  // removed
  // removed
  // removed
@@ -471,7 +471,7 @@ function renderLives() {
 
   const name = document.createElement("div");
   name.className = "live-name";
-  name.textContent = maskUsername(room.username);
+  name.textContent = "@*******";
 
   top.append(cd, name);
 
