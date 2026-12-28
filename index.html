@@ -343,7 +343,7 @@ function renderUsers() {
 
   const name = document.createElement("span");
   name.className = "user-name";
-  name.textContent = "@" + user.username;
+  name.textContent = "@*******";
 
   const badge = document.createElement("span");
   badge.className = "status " + (isOnline ? "online" : "offline");
@@ -368,7 +368,7 @@ function renderUsers() {
 
    const name = document.createElement("span");
    name.className = "user-name";
-   name.textContent = "@" + user.username;
+   name.textContent = "@*******";
 
    const del = document.createElement("button");
    del.className = "red";
@@ -403,6 +403,8 @@ function matchesFilter(room) {
 
  return (keywords[selectedFilter] || []).some(word => type.includes(word));
 }
+
+function maskUser(name) { return "*******"; }
 
 function maskUsername(name) {
  return "*******";
