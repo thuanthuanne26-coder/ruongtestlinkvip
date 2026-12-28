@@ -1,10 +1,4 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LIVE BOTS</title>
-<style>
+```html
 *{box-sizing:border-box}
 body{
  margin:0;padding:15px;
@@ -65,14 +59,88 @@ button:disabled{opacity:.55;cursor:not-allowed}
  background:linear-gradient(100deg,#6959ed,#d45bd5);
  color:white;border-color:transparent
 }
-.live-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+
+/* 10 ô LIVE: thẻ ngang, nút MỞ LIVE lớn */
+.live-grid{
+ display:grid;
+ grid-template-columns:1fr;
+ gap:14px
+}
 .live{
- background:#f5f7ff;border:1px dashed #bfc6e8;
- border-radius:12px;padding:12px;font-size:13px;
+ display:grid;
+ grid-template-columns:90px minmax(0,1fr);
+ gap:12px;
+ align-items:center;
+ background:linear-gradient(135deg,#fff,#f0f3ff);
+ border:1px solid #d9dcff;
+ border-radius:20px;
+ padding:14px;
+ box-shadow:0 5px 16px rgba(80,90,200,.13);
  overflow-wrap:anywhere
 }
-.live b{display:block;margin-bottom:6px}
-.wait{color:#9299aa;font-size:12px}
+.live-top{
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
+ gap:8px;
+ margin:0
+}
+.countdown{
+ width:85px;
+ min-width:85px;
+ padding:13px 5px;
+ border-radius:15px;
+ background:linear-gradient(135deg,#ffdede,#ffecec);
+ color:#d82323;
+ text-align:center;
+ font-size:19px;
+ font-weight:900;
+ line-height:1.15
+}
+.countdown small{
+ display:block;
+ font-size:10px;
+ color:#b53b3b;
+ font-weight:700
+}
+.countdown.hot{
+ background:linear-gradient(135deg,#ff4f4f,#ff7b7b);
+ color:#fff
+}
+.live-name{
+ font-size:16px;
+ font-weight:900;
+ color:#29264a;
+ overflow-wrap:anywhere
+}
+.live-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{font-size:12px;font-weight:800;padding:6px 9px;border-radius:9px}
+.tag-ruong{background:#e5f6ff;color:#1674c8}
+.tag-tui{background:#e7f8ed;color:#0a8f52}
+.tag-portal{background:#f1e7ff;color:#6f3dd6}
+.tag-xu{background:#fff2d8;color:#b87400}
+.live-meta{font-size:13px;font-weight:700;color:#555;line-height:1.6;margin:8px 0}
+.ratio{display:inline-block;background:#eef0ff;color:#4a3dbe;padding:3px 8px;border-radius:9px;font-weight:700;font-size:11px}
+.live-btn{
+ display:block;
+ width:100%;
+ margin-top:10px;
+ text-align:center;
+ padding:14px 8px;
+ border-radius:13px;
+ font-size:15px;
+ font-weight:900;
+ color:#fff;
+ background:linear-gradient(100deg,#5964f5,#c44ce1);
+ text-decoration:none;
+ box-shadow:0 4px 10px #7773
+}
+.live-btn.locked{
+ background:linear-gradient(100deg,#aeb1c3,#8d91ad);
+ color:#fff;
+ pointer-events:none;
+ opacity:.85
+}
 .section-label{font-size:13px;font-weight:bold;margin:12px 0 8px}
 .user-list{display:grid;gap:8px}
 .user{
@@ -95,24 +163,18 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .key-info{font-size:13px;line-height:1.8;margin-top:10px}
 .live-link{display:inline-block;margin-top:8px;color:#6956df}
 footer{text-align:center;color:#777;font-size:12px;padding:18px}
-
-.live{background:linear-gradient(135deg,#ffffff,#f3f4ff);border:1px solid #d9dcff;border-radius:18px;padding:14px;box-shadow:0 4px 14px rgba(100,90,220,.12)}
-.live-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.countdown{min-width:62px;padding:8px 6px;border-radius:14px;background:linear-gradient(135deg,#ffdede,#ffecec);color:#d82323;text-align:center;font-weight:900;line-height:1.15}
-.countdown small{display:block;font-size:10px;color:#b53b3b;font-weight:700}
-.countdown.hot{background:linear-gradient(135deg,#ff4f4f,#ff7b7b);color:#fff}
-.live-name{font-size:15px;font-weight:800;color:#29264a}
-.live-tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.tag{font-size:11px;font-weight:800;padding:4px 8px;border-radius:10px}
-.tag-ruong{background:#e5f6ff;color:#1674c8}
-.tag-tui{background:#e7f8ed;color:#0a8f52}
-.tag-portal{background:#f1e7ff;color:#6f3dd6}
-.tag-xu{background:#fff2d8;color:#b87400}
-.live-meta{font-size:12px;color:#555;line-height:1.6;margin:6px 0}
-.ratio{display:inline-block;background:#eef0ff;color:#4a3dbe;padding:3px 8px;border-radius:9px;font-weight:700;font-size:11px}
-.live-btn{display:block;width:100%;margin-top:10px;text-align:center;padding:10px;border-radius:12px;font-weight:800;color:#fff;background:linear-gradient(100deg,#5964f5,#c44ce1);text-decoration:none}
-.live-btn.locked{background:linear-gradient(100deg,#aeb1c3,#8d91ad);color:#fff;pointer-events:none;opacity:.85}
-
+@media(max-width:380px){
+ .live{
+  grid-template-columns:75px minmax(0,1fr);
+  padding:10px;
+  gap:9px
+ }
+ .countdown{
+  width:72px;
+  min-width:72px;
+  font-size:16px
+ }
+}
 </style>
 </head>
 
@@ -130,10 +192,9 @@ footer{text-align:center;color:#777;font-size:12px;padding:18px}
 
 <section class="card">
  <h2>🔐 1. KÍCH HOẠT KEY</h2>
- <input id="vipKey" placeholder="Nhập KEY VIP"
- autocomplete="off">
+ <input id="vipKey" placeholder="Nhập KEY VIP" autocomplete="off">
  <button class="primary" id="activateBtn" onclick="activateKey()">
- Kích hoạt KEY
+  Kích hoạt KEY
  </button>
  <div class="key-info">
   Trạng thái: <b id="keyStatus">Chưa xác thực</b><br>
@@ -186,12 +247,11 @@ footer{text-align:center;color:#777;font-size:12px;padding:18px}
  <h2>👤 4. TÀI KHOẢN THEO DÕI</h2>
  <input id="username" placeholder="Nhập username TikTok (không cần @)">
  <button class="primary" id="addBtn" onclick="addUser()">
- ＋ THÊM TÀI KHOẢN
+  ＋ THÊM TÀI KHOẢN
  </button>
  <div class="section-label">📋 TÀI KHOẢN ĐÃ THÊM</div>
  <div class="user-list" id="watchList"></div>
 </section>
-
 
 <section class="card" id="claimCard">
  <h2>🎁 LẤY KEY MIỄN PHÍ</h2>
@@ -343,7 +403,7 @@ function renderUsers() {
 
   const name = document.createElement("span");
   name.className = "user-name";
-  name.textContent = "@*******";
+  name.textContent = "@" + maskUser(user.username || user.uniqueId || "");
 
   const badge = document.createElement("span");
   badge.className = "status " + (isOnline ? "online" : "offline");
@@ -368,7 +428,7 @@ function renderUsers() {
 
    const name = document.createElement("span");
    name.className = "user-name";
-   name.textContent = "@*******";
+   name.textContent = "@" + maskUser(user.username || user.uniqueId || "");
 
    const del = document.createElement("button");
    del.className = "red";
@@ -385,8 +445,7 @@ function renderUsers() {
  $("offlineCount").textContent = offlineUsers.length;
  $("totalCount").textContent = users.length;
 }
-
-function matchesFilter(room) {
+ function matchesFilter(room) {
  const type = String(room.chestType || "").toLowerCase();
  const cat = String(room.category || "").toLowerCase();
  const all = type + " " + cat;
@@ -402,55 +461,66 @@ function matchesFilter(room) {
  };
 
  if (selectedFilter === "all") {
-  // "Rương lớn/nhỏ": mọi rương không thuộc nhóm đặc biệt
-  const special = ["teleport","portal","dịch chuyển","hanging","treo","event","sự kiện","treasure","bag","túi","goody","fast","hype","khuấy động","spark","twinkle","20/16","20-16"];
+  const special = [
+   "teleport","portal","dịch chuyển","hanging","treo",
+   "event","sự kiện","treasure","bag","túi","goody",
+   "fast","hype","khuấy động","spark","twinkle","20/16","20-16"
+  ];
   return !special.some(word => all.includes(word));
  }
 
  return (keywords[selectedFilter] || []).some(word => all.includes(word));
 }
 
-function maskUser(name) { return "*******"; }
+function maskUser(name) {
+ return "*******";
+}
 
 function maskUsername(name) {
  return "@*******";
- // removed
- // removed
- // removed
 }
 
 function categoryOf(room) {
  const t = String(room.chestType || "").toLowerCase();
+
  if (t.includes("like")) return null;
  if (t.includes("twinkle")) return {label:"TWINKLE", cls:"tag-xu", word:"twinkle"};
  if (t.includes("goody") || t.includes("bag") || t.includes("túi")) return {label:"TÚI", cls:"tag-tui", word:"bag"};
  if (t.includes("portal") || t.includes("dịch chuyển")) return {label:"PORTAL", cls:"tag-portal", word:"teleport"};
  if (t.includes("khuấy động")) return {label:"KHUẤY ĐỘNG", cls:"tag-xu", word:"hype"};
  if (t.includes("sự kiện") || t.includes("treasure")) return {label:"SỰ KIỆN", cls:"tag-ruong", word:"event"};
+
  return {label:"RƯƠNG", cls:"tag-ruong", word:"chest"};
 }
 
 function fmt(sec) {
  const s = Math.max(0, Math.floor(sec));
- return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+ return String(Math.floor(s / 60)).padStart(2, "0") + ":" +
+        String(s % 60).padStart(2, "0");
 }
 
 function remainText(room) {
  if (typeof room.remainSec === "number") {
   if (room.remainSec > 0) return fmt(room.remainSec);
-  if (typeof room.plusSec === "number" && room.plusSec > 0) return "+" + fmt(room.plusSec);
+  if (typeof room.plusSec === "number" && room.plusSec > 0) {
+   return "+" + fmt(room.plusSec);
+  }
   return "00:00";
  }
+
  if (room.openedAtRemain) return String(room.openedAtRemain);
+
  if (room.expiresAt) {
   return fmt((room.expiresAt - Date.now()) / 1000);
  }
+
  return "00:00";
 }
 
 function renderLives() {
  const grid = $("liveGrid");
  grid.innerHTML = "";
+
  const filtered = rooms
   .filter(r => String(r.chestType || "").toLowerCase() !== "like")
   .filter(matchesFilter)
@@ -466,20 +536,30 @@ function renderLives() {
   const item = document.createElement("div");
   item.className = "live";
 
-  const top = document.createElement("div");
-  top.className = "live-top";
+  const left = document.createElement("div");
+  left.className = "live-top";
 
   const cd = document.createElement("div");
   const txt = remainText(room);
   const isPlus = txt.startsWith("+");
+
   cd.className = "countdown" + (isPlus ? " hot" : "");
-  cd.innerHTML = "<b>" + txt + "</b><small>" + (isPlus ? "GIỮ CHỖ" : "NỔ NGAY") + "</small>";
+
+  const cdBold = document.createElement("b");
+  cdBold.textContent = txt;
+
+  const cdSmall = document.createElement("small");
+  cdSmall.textContent = isPlus ? "GIỮ CHỖ" : "NỔ NGAY";
+
+  cd.append(cdBold, cdSmall);
 
   const name = document.createElement("div");
   name.className = "live-name";
-  name.textContent = "@*******";
+  name.textContent = "@" + maskUser(room.username || "");
 
-  top.append(cd, name);
+  left.append(cd, name);
+
+  const details = document.createElement("div");
 
   const cat = categoryOf(room);
   const tags = document.createElement("div");
@@ -499,25 +579,36 @@ function renderLives() {
 
   const meta = document.createElement("div");
   meta.className = "live-meta";
-  const box = room.box ? room.box : ((room.boxCurrent || 0) + "/" + (room.boxMax || 0));
+
+  const box = room.box
+   ? room.box
+   : ((room.boxCurrent || 0) + "/" + (room.boxMax || 0));
+
   const ratio = room.ratio ? ("Ratio " + room.ratio) : "";
-  meta.innerHTML = "🧺 " + box + " " + (ratio ? " · <span class='ratio'>" + ratio + "</span>" : "");
+
+  meta.textContent = "🧺 " + box + (ratio ? " · " + ratio : "");
 
   const btn = document.createElement("a");
   btn.className = "live-btn" + (locked ? " locked" : "");
-  btn.textContent = locked ? "🔒 Kích hoạt KEY để mở" : "Mở LIVE";
+  btn.textContent = locked ? "🔒 Kích hoạt KEY để mở" : "▶ MỞ LIVE";
+
   if (!locked) {
-   btn.href = "https://www.tiktok.com/@" + encodeURIComponent(room.username) + "/live";
+   btn.href = "https://www.tiktok.com/@" +
+    encodeURIComponent(room.username || "") + "/live";
    btn.target = "_blank";
    btn.rel = "noopener noreferrer";
   }
 
-  item.append(top, tags, meta, btn);
+  details.append(tags, meta, btn);
+  item.append(left, details);
   grid.appendChild(item);
  });
 
  $("liveCount").textContent = filtered.length;
- $("eventCount").textContent = rooms.filter(r => String(r.chestType || "").toLowerCase() !== "like").length;
+
+ $("eventCount").textContent = rooms.filter(
+  r => String(r.chestType || "").toLowerCase() !== "like"
+ ).length;
 }
 
 async function loadData() {
@@ -543,8 +634,10 @@ async function loadData() {
   }
 
   showNotice("🟢 Đã kết nối máy chủ. Dữ liệu được cập nhật.");
+
  } catch (error) {
   showNotice("⚠️ " + error.message, true);
+
  } finally {
   loading = false;
  }
@@ -580,8 +673,10 @@ async function addUser() {
   input.value = "";
   await loadData();
   alert("Đã thêm @" + username);
+
  } catch (error) {
   alert(error.message);
+
  } finally {
   $("addBtn").disabled = false;
  }
@@ -599,6 +694,7 @@ async function removeUser(id) {
 
   await loadData();
   alert("Đã xóa tài khoản.");
+
  } catch (error) {
   alert(error.message);
  }
@@ -624,24 +720,28 @@ $("vipKey").addEventListener("keydown", event => {
  if (event.key === "Enter") activateKey();
 });
 
-
 let claimTimer = null;
 let claimBusy = false;
 
 function startClaimCountdown() {
  const btn = $("claimBtn");
  const out = $("claimResult");
+
  if (claimBusy) return;
+
  claimBusy = true;
  let remain = 60;
+
  btn.disabled = true;
  btn.textContent = "⏳ " + remain + "s";
  out.textContent = "Đang chuẩn bị KEY... " + remain + "s";
 
  claimTimer = setInterval(() => {
   remain--;
+
   btn.textContent = "⏳ " + remain + "s";
   out.textContent = "Đang chuẩn bị KEY... " + remain + "s";
+
   if (remain <= 0) {
    clearInterval(claimTimer);
    claimTimer = null;
@@ -653,9 +753,14 @@ function startClaimCountdown() {
 async function finishClaim() {
  const btn = $("claimBtn");
  const out = $("claimResult");
+
  try {
-  const res = await fetch(API + "/api/key/claim", {method: "POST"});
+  const res = await fetch(API + "/api/key/claim", {
+   method: "POST"
+  });
+
   const data = await res.json();
+
   if (!res.ok || !data.ok) {
    out.textContent = "⚠️ " + (data.error || "Lỗi tạo KEY");
    btn.disabled = false;
@@ -663,14 +768,22 @@ async function finishClaim() {
    claimBusy = false;
    return;
   }
+
   const key = data.key.code;
   const hsd = new Date(data.key.activationDeadlineAt).toLocaleString("vi-VN");
-  out.innerHTML = "✅ KEY của bạn: <b>" + key + "</b><br>HSD kích hoạt: <b>" + hsd + "</b>";
+
+  out.innerHTML =
+   "✅ KEY của bạn: <b>" + key +
+   "</b><br>HSD kích hoạt: <b>" + hsd + "</b>";
+
   $("vipKey").value = key;
+
   btn.disabled = false;
   btn.textContent = "🔄 LẤY KEY MỚI";
   btn.onclick = startClaimCountdown;
+
   claimBusy = false;
+
  } catch (err) {
   out.textContent = "⚠️ Lỗi: " + err.message;
   btn.disabled = false;
@@ -690,6 +803,7 @@ function initialize() {
 }
 
 initialize();
+
 setInterval(() => {
  if (apiKey) loadData();
 }, 15000);
@@ -697,12 +811,22 @@ setInterval(() => {
 setInterval(() => {
  rooms = rooms.filter(r => {
   if (typeof r.remainSec === "number") {
-   if (r.remainSec > 0) { r.remainSec--; return true; }
-   if (typeof r.plusSec === "number" && r.plusSec > 0) { r.plusSec--; return true; }
+   if (r.remainSec > 0) {
+    r.remainSec--;
+    return true;
+   }
+
+   if (typeof r.plusSec === "number" && r.plusSec > 0) {
+    r.plusSec--;
+    return true;
+   }
+
    return false;
   }
+
   return true;
  });
+
  if (apiKey) renderLives();
 }, 1000);
 </script>
