@@ -414,6 +414,7 @@ function maskUsername(name) {
 function categoryOf(room) {
  const t = String(room.chestType || "").toLowerCase();
  if (t.includes("like")) return null;
+ if (t.includes("twinkle")) return {label:"TWINKLE", cls:"tag-xu", word:"twinkle"};
  if (t.includes("goody") || t.includes("bag") || t.includes("túi")) return {label:"TÚI", cls:"tag-tui", word:"bag"};
  if (t.includes("portal") || t.includes("dịch chuyển")) return {label:"PORTAL", cls:"tag-portal", word:"teleport"};
  if (t.includes("khuấy động")) return {label:"KHUẤY ĐỘNG", cls:"tag-xu", word:"hype"};
