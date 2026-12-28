@@ -684,6 +684,15 @@ app.post("/api/rooms/ingest", requireWorker, (req, res) => {
   if (room.box !== undefined) {
     fields.box = String(room.box).slice(0, 40);
   }
+  if (room.people !== undefined) {
+    fields.people = Number(room.people) || 0;
+  }
+  if (room.boxCurrent !== undefined) {
+    fields.boxCurrent = Number(room.boxCurrent) || 0;
+  }
+  if (room.boxMax !== undefined) {
+    fields.boxMax = Number(room.boxMax) || 0;
+  }
 
   if (room.openedAtRemain !== undefined) {
     fields.openedAtRemain =

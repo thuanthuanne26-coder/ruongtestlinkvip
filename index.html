@@ -693,6 +693,18 @@ initialize();
 setInterval(() => {
  if (apiKey) loadData();
 }, 15000);
+
+setInterval(() => {
+ rooms = rooms.filter(r => {
+  if (typeof r.remainSec === "number") {
+   if (r.remainSec > 0) { r.remainSec--; return true; }
+   if (typeof r.plusSec === "number" && r.plusSec > 0) { r.plusSec--; return true; }
+   return false;
+  }
+  return true;
+ });
+ if (apiKey) renderLives();
+}, 1000);
 </script>
 </body>
 </html>
