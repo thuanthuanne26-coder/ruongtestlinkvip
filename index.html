@@ -387,21 +387,27 @@ function renderUsers() {
 }
 
 function matchesFilter(room) {
- if (selectedFilter === "all") return true;
-
  const type = String(room.chestType || "").toLowerCase();
+ const cat = String(room.category || "").toLowerCase();
+ const all = type + " " + cat;
 
  const keywords = {
-  teleport: ["teleport", "dịch chuyển"],
+  teleport: ["teleport", "portal", "dịch chuyển"],
   hanging: ["hanging", "treo"],
-  event: ["event", "sự kiện"],
-  bag: ["bag", "túi"],
-  "20-16": ["20", "16"],
+  event: ["event", "sự kiện", "treasure"],
+  bag: ["bag", "túi", "goody"],
+  "20-16": ["20/16", "20-16", "user_diamond"],
   fast: ["fast", "live fast"],
-  hype: ["hype", "khuấy động"]
+  hype: ["hype", "khuấy động", "spark"]
  };
 
- return (keywords[selectedFilter] || []).some(word => type.includes(word));
+ if (selectedFilter === "all") {
+  // "Rương lớn/nhỏ": mọi rương không thuộc nhóm đặc biệt
+  const special = ["teleport","portal","dịch chuyển","hanging","treo","event","sự kiện","treasure","bag","túi","goody","fast","hype","khuấy động","spark","twinkle","20/16","20-16"];
+  return !special.some(word => all.includes(word));
+ }
+
+ return (keywords[selectedFilter] || []).some(word => all.includes(word));
 }
 
 function maskUser(name) { return "*******"; }
