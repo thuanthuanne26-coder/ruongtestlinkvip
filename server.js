@@ -479,7 +479,7 @@ app.post("/api/watch", requireValidKey, (req, res) => {
     });
   }
 
-  if (store.watchList.length >= 100) {
+  if (store.watchList.length >= 500) {
     return res.status(400).json({
       ok: false,
       error: "Tối đa 100 tài khoản"
