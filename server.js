@@ -395,8 +395,8 @@ app.post("/api/key/activate", (req, res) => {
 // ==============================
 
 
-function isHangingChest(type) {
-  const t = String(type || "").toLowerCase();
+function isHangingChest(type, category) {
+  const t = String((type || "") + " " + (category || "")).toLowerCase();
   return t.includes("hanging") || t.includes("treo");
 }
 function isBag(type) {
@@ -417,7 +417,7 @@ app.get("/api/rooms", requireValidKey, (req, res) => {
     .filter(room => {
       const exp = room.expiresAt || (room.updatedAt || now) + 90000;
       if (exp > now) return true;
-      if (isHangingChest(room.chestType)) {
+      if (isHangingChest(room.chestType, room.category)) {
         const grace = room.graceUntil || exp + 60000;
         return grace > now;
       }
@@ -427,7 +427,7 @@ app.get("/api/rooms", requireValidKey, (req, res) => {
       const exp = room.expiresAt || (room.updatedAt || now) + 90000;
       let remain = Math.max(0, Math.floor((exp - now) / 1000));
       let plus = 0;
-      if (remain === 0 && isHangingChest(room.chestType)) {
+      if (remain === 0 && isHangingChest(room.chestType, room.category)) {
         const grace = room.graceUntil || exp + 60000;
         plus = Math.max(0, Math.floor((grace - now) / 1000));
       }
@@ -664,7 +664,7 @@ app.post("/api/rooms/ingest", requireWorker, (req, res) => {
     updatedAt: now,
     expiresAt: now + (Number(room.remainSec) > 0 ? Number(room.remainSec) * 1000 : 90000)
   };
-  if (isHangingChest(fields.chestType)) {
+  if (isHangingChest(fields.chestType, fields.category)) {
     fields.graceUntil = fields.expiresAt + 60000;
   }
 
